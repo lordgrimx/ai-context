@@ -11,6 +11,7 @@ export function printHelp(): void {
   line('  npx aictx                       interactive setup wizard');
   line('  npx aictx install [options]     install or add to what is installed');
   line('  npx aictx update                re-render everything at the current version');
+  line('  npx aictx setup [id...]         run an integration\'s install commands');
   line('  npx aictx remove <id...>        remove skills, contexts or tools');
   line('  npx aictx list                  show the catalogue and what this project has');
   line();
@@ -34,6 +35,7 @@ export function printHelp(): void {
   line(color.bold('Examples'));
   line('  npx aictx install --skill coach --target claude-code --target codex');
   line('  npx aictx install --context frontend-developer --target cursor');
+  line('  npx aictx setup codegraph --dry-run');
   line('  npx aictx update --dry-run');
   line('  npx aictx remove coach --target cursor');
 }

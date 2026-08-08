@@ -6,10 +6,11 @@ import { loadRegistry, packageVersion } from '../core/index.ts';
 import { runInstallCommand } from './commands/install.ts';
 import { runListCommand } from './commands/list.ts';
 import { runRemoveCommand } from './commands/remove.ts';
+import { runSetupCommand } from './commands/setup.ts';
 import { printHelp } from './help.ts';
 import { color, error, line } from '../utils/log.ts';
 
-const COMMANDS = ['install', 'update', 'remove', 'list'] as const;
+const COMMANDS = ['install', 'update', 'remove', 'list', 'setup'] as const;
 type Command = (typeof COMMANDS)[number];
 
 async function main(argv: string[]): Promise<number> {
@@ -86,6 +87,17 @@ async function main(argv: string[]): Promise<number> {
         targets: parsed.values.target ?? [],
         dryRun: parsed.values['dry-run'] ?? false,
         verbose: parsed.values.verbose ?? false,
+      });
+
+    case 'setup':
+      return runSetupCommand({
+        projectRoot,
+        registry,
+        cliVersion,
+        ids,
+        interactive,
+        assumeYes: parsed.values.yes ?? false,
+        dryRun: parsed.values['dry-run'] ?? false,
       });
 
     case 'list':

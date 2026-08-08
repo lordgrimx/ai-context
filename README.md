@@ -94,9 +94,28 @@ code that works.
 /plugin install ponytail@ponytail
 ```
 
-**This CLI never installs them.** It installs the guidance an agent needs to use
-them well — including when *not* to trust them — reports whether each looks
-present in your project, and prints the vendor's own command for you to run.
+### Installing them
+
+Selecting an integration writes three things: the guidance an agent needs to use
+the tool well (including when *not* to trust it), and a generated `setup.sh` /
+`setup.ps1` holding the vendor's own commands.
+
+Nothing runs during install. To actually install the tool:
+
+```bash
+npx aictx setup codegraph          # prints every command, asks, then runs
+sh .ai-context/integrations/codegraph/setup.sh   # or run the script yourself
+```
+
+Two limits are deliberate. **Only shell steps are automated** — Ponytail's
+`/plugin install` is typed into your AI tool, not a shell, so the script prints
+it rather than pretending it can run it. And **the scripts never pipe a remote
+installer into a shell**; where a vendor offers both, the package-manager command
+is used. A file generated into your repository should not fetch and execute code
+nobody reviewed.
+
+Detection is read-only and project-local, so "not found" means "no marker here",
+never "not installed".
 
 Workflows depend on a **capability** (`code-search`), not on a product. If no
 tool providing it is installed, the manual procedure in the workflow is still the
@@ -125,6 +144,7 @@ npx @sabrialperenkaya/ai-context                 # wizard
 npx aictx install --context frontend-developer --integration codegraph --target claude-code
 npx aictx update                                 # re-render at current versions
 npx aictx update --dry-run                       # preview, write nothing
+npx aictx setup codegraph                        # run its install commands, after confirming
 npx aictx remove coach --target cursor
 npx aictx list                                   # catalogue + what this project has
 ```
@@ -153,6 +173,10 @@ Commit `.ai-context/` — that is the point. Review changes to it like code.
 | Add an external tool integration | [docs/integration-development.md](docs/integration-development.md) |
 | Add an AI tool | [docs/adapter-development.md](docs/adapter-development.md) |
 | Understand install / update / remove | [docs/installation.md](docs/installation.md) |
+
+Turkish translations of all five live in [docs/tr/](docs/tr/). Content under
+`content/` stays English on purpose — its reader is an agent, and these tools
+follow English instructions more reliably.
 
 Skills, contexts and integrations are discovered from folders — there is no
 central list to register them in. Only adapters have one, because the wizard
@@ -223,9 +247,10 @@ of truth.
 hashes say *whether it changed from what we wrote*, which is the only question
 that distinguishes "upstream moved" from "the user edited it".
 
-**Integrations ship guidance, not installers.** Running a third party's install
-script because someone ticked a checkbox is not what they asked for, and vendors
-change their install story faster than a wrapper can track it.
+**Installing an integration writes files; running them is a separate step.**
+Ticking a checkbox in a wizard is not consent to modify a machine, so `aictx
+setup` prints every command and asks first. Generated scripts never pipe a remote
+installer into a shell.
 
 **Workflows depend on capabilities, not products.** A future code index replaces
 CodeGraph without editing a workflow.

@@ -96,10 +96,28 @@ plugin.
 /plugin install ponytail@ponytail
 ```
 
-**Bu CLI onları kurmaz.** Agent'ın bu araçları iyi kullanabilmesi için gereken
-rehberi kurar — *ne zaman güvenilmemesi gerektiği* dâhil — her birinin projende
-görünüp görünmediğini raporlar ve üreticinin kendi komutunu senin çalıştırman
-için ekrana yazar.
+### Bunları nasıl kuruyorsun
+
+Bir entegrasyon seçtiğinde şunlar yazılır: agent'ın aracı iyi kullanabilmesi için
+gereken rehber (*ne zaman güvenilmemesi gerektiği* dâhil) ve üreticinin kendi
+komutlarını içeren, üretilmiş bir `setup.sh` / `setup.ps1`.
+
+Kurulum sırasında hiçbir şey çalıştırılmaz. Aracı gerçekten kurmak için:
+
+```bash
+npx aictx setup codegraph          # tüm komutları gösterir, onay ister, çalıştırır
+sh .ai-context/integrations/codegraph/setup.sh   # ya da script'i kendin çalıştır
+```
+
+İki sınır bilinçli. **Sadece shell adımları otomatikleştirilir** — Ponytail'in
+`/plugin install` komutu terminale değil, AI aracının içine yazılır; script onu
+çalıştırıyormuş gibi yapmak yerine ekrana basar. Ve **script'ler uzaktaki bir
+kurulumu shell'e pipe etmez**; üretici ikisini de sunuyorsa paket yöneticisi
+komutu kullanılır. Senin reponun içine üretilen bir dosya, kimsenin incelemediği
+kodu indirip çalıştırmamalı.
+
+Tespit salt-okunur ve proje düzeyindedir; "bulunamadı" demek "burada işaret yok"
+demektir, "kurulu değil" demek değil.
 
 Workflow'lar bir **yeteneğe** (`code-search`) bağlıdır, bir ürüne değil. O
 yeteneği sağlayan bir araç kurulu değilse workflow'daki manuel prosedür geçerli
@@ -129,6 +147,7 @@ npx @sabrialperenkaya/ai-context                 # sihirbaz
 npx aictx install --context frontend-developer --integration codegraph --target claude-code
 npx aictx update                                 # güncel sürümlerle yeniden üret
 npx aictx update --dry-run                       # önizle, hiçbir şey yazma
+npx aictx setup codegraph                        # kurulum komutlarını onay alarak çalıştır
 npx aictx remove coach --target cursor
 npx aictx list                                   # katalog + bu projede ne var
 ```
@@ -160,12 +179,16 @@ gözden geçir.
 | Yeni AI aracı ekle | [docs/adapter-development.md](docs/adapter-development.md) |
 | install / update / remove nasıl çalışıyor | [docs/installation.md](docs/installation.md) |
 
+**Türkçeleri:** [docs/tr/](docs/tr/) — aynı dokümanların Türkçe karşılıkları.
+
 Skill, context ve integration'lar klasörlerden keşfedilir — kayıt edilecek merkezî
 bir liste yoktur. Sadece adapter'ların listesi vardır, çünkü sihirbazın bir
 gösterim sırasına ihtiyacı var.
 
-Dokümantasyon İngilizce, çünkü asıl okuyucusu AI agent'ları — ve bu araçların
-tamamı İngilizce talimatlarla daha isabetli çalışıyor.
+`content/` altındaki içerik (skill'ler, context'ler, entegrasyon dokümanları)
+bilinçli olarak İngilizce: onları okuyan insan değil AI agent'ı ve bu araçlar
+İngilizce talimatları belirgin şekilde daha isabetli uyguluyor. Bir kuralı
+çevirmek, uygulanma olasılığını düşürmek demek.
 
 ## Depo yapısı
 
@@ -232,10 +255,10 @@ zamanla birbirinden ayrışır. Tek kopya + beş adet 10 satırlık stub ayrış
 hash *bizim yazdığımızdan farklı mı* olduğunu söyler — "kaynak güncellendi" ile
 "kullanıcı düzenledi" ayrımını yapan tek soru bu.
 
-**Entegrasyonlar rehber kurar, kurulum yapmaz.** Bir checkbox işaretlendi diye
-üçüncü tarafın kurulum script'ini çalıştırmak kullanıcının istediği şey değildir
-ve üreticiler kurulum yöntemlerini bir wrapper'ın takip edebileceğinden daha hızlı
-değiştirir.
+**Entegrasyon kurmak dosya yazar; çalıştırmak ayrı bir adımdır.** Sihirbazda bir
+kutu işaretlemek, makineyi değiştirmeye verilen onay değildir; bu yüzden `aictx
+setup` her komutu gösterip önce onay ister. Üretilen script'ler uzaktaki bir
+kurulumu asla shell'e pipe etmez.
 
 **Workflow'lar ürüne değil yeteneğe bağlıdır.** Gelecekte başka bir kod indeksi
 CodeGraph'in yerini hiçbir workflow düzenlenmeden alabilir.

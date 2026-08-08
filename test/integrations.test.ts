@@ -26,13 +26,23 @@ describe('integration registry', () => {
     }
   });
 
-  it('ships an https homepage and an install command for each', () => {
+  it('ships an https homepage and a way to install each', () => {
     for (const integration of registry.integrations.values()) {
       assert.match(integration.meta.homepage, /^https:\/\//);
+      const setup = integration.meta.setup ?? {};
       assert.ok(
-        (integration.meta.install ?? []).length > 0,
+        (setup.shell ?? []).length + (setup.manual ?? []).length > 0,
         `${integration.meta.id} must tell the user how to install it`,
       );
+    }
+  });
+
+  it('never ships a remote-pipe-to-shell command in a generated script', () => {
+    for (const integration of registry.integrations.values()) {
+      for (const step of integration.meta.setup?.shell ?? []) {
+        assert.doesNotMatch(step.run, /\|\s*(sh|bash|zsh)\b/);
+        assert.doesNotMatch(step.run, /\bi(ex|nvoke-expression)\b/i);
+      }
     }
   });
 

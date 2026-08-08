@@ -2,24 +2,26 @@
   "id": "codegraph",
   "name": "CodeGraph",
   "description": "Pre-indexed code knowledge graph exposed over MCP; answers 'where is this used' and 'how does this flow' in one call instead of a grep sweep.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "homepage": "https://github.com/colbymchenry/codegraph",
   "provides": ["code-search", "impact-analysis", "architecture-discovery"],
   "detect": {
     "paths": [".codegraph"]
   },
-  "install": [
-    { "label": "npm (any OS)", "command": "npm i -g @colbymchenry/codegraph" },
-    { "label": "no install", "command": "npx @colbymchenry/codegraph" },
-    {
-      "label": "macOS / Linux",
-      "command": "curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh"
-    },
-    {
-      "label": "Windows PowerShell",
-      "command": "irm https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.ps1 | iex"
-    },
-    { "label": "then configure agents", "command": "codegraph install" },
-    { "label": "then index this repo", "command": "codegraph init" }
-  ]
+  "setup": {
+    "shell": [
+      {
+        "run": "npm i -g @colbymchenry/codegraph",
+        "description": "Install the CodeGraph CLI globally"
+      },
+      {
+        "run": "codegraph install",
+        "description": "Register the MCP server with every AI tool it detects"
+      },
+      {
+        "run": "codegraph init",
+        "description": "Build the knowledge graph for this repository"
+      }
+    ]
+  }
 }

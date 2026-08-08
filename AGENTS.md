@@ -32,9 +32,11 @@ Break these and the system stops being safe to run twice:
    every project that installed it.
 6. **Never overwrite an edited file without asking.** The manifest hash is what
    distinguishes "upstream changed" from "the user changed it".
-7. **Never install, configure or run a third-party tool.** Integrations ship
-   guidance and print the vendor's own command. Detection is read-only and
-   project-local; "not found" never means "not installed".
+7. **Installing an integration never executes anything.** It writes guidance and
+   generated setup scripts. Running them is a separate, explicit step (`aictx
+   setup`) that prints every command and confirms first. Detection is read-only
+   and project-local; "not found" never means "not installed". Generated scripts
+   must never pipe a remote installer into a shell — the registry rejects it.
 8. **Workflows depend on capabilities, not products.** Write `code-search`, not
    `codegraph`, so a future tool slots in without editing a workflow.
 

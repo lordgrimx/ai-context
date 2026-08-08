@@ -3,7 +3,7 @@ import * as p from '@clack/prompts';
 import type { Registry } from '../../core/types.ts';
 import type { Selection } from '../../core/operations.ts';
 import { adapters } from '../../adapters/index.ts';
-import { detectIntegrations, install, readManifest } from '../../core/index.ts';
+import { canonicalIntegrationDir, detectIntegrations, install, readManifest } from '../../core/index.ts';
 import { color, line, warn } from '../../utils/log.ts';
 import { reportInstall } from '../report.ts';
 
@@ -45,6 +45,7 @@ export async function runInstallCommand(options: InstallCommandOptions): Promise
     mode === 'install' &&
     selection.skills.length === 0 &&
     selection.contexts.length === 0 &&
+    selection.integrations.length === 0 &&
     manifest.files.length === 0
   ) {
     warn('nothing selected, so nothing was installed.');
@@ -217,15 +218,19 @@ async function reportIntegrations(
   line();
   line(
     color.dim(
-      'This CLI does not install third-party tools. Run their own installers ' +
-        '— detection only looks inside this project, so a global install may already be active:',
+      'Detection only looks inside this project, so a global install may already be active. ' +
+        'To set one up, run its generated script — or `npx aictx setup <id>`:',
     ),
   );
   for (const result of missing) {
     line();
     line(`  ${color.bold(result.name)} ${color.dim(result.homepage)}`);
-    for (const step of result.install) {
-      line(`    ${color.dim(`${step.label}:`)} ${step.command}`);
+    if ((result.setup.shell ?? []).length > 0) {
+      line(`    ${color.dim('script:')} ${canonicalIntegrationDir(result.id)}/setup.sh (or .ps1)`);
+    }
+    for (const step of result.setup.manual ?? []) {
+      line(`    ${color.dim(`${step.context} (type into the tool):`)}`);
+      for (const command of step.commands) line(`      ${command}`);
     }
   }
 }

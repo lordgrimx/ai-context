@@ -32,7 +32,10 @@ so a failure reading `content/` cannot leave a half-installed project.
 ├── README.md                                generated index for whoever opens this folder
 ├── skills/<id>/SKILL.md
 ├── contexts/<id>/...
-└── integrations/<id>/INTEGRATION.md         how to use an external tool set up here
+└── integrations/<id>/
+    ├── INTEGRATION.md                    how to use an external tool set up here
+    ├── setup.sh                          generated from integration.json
+    └── setup.ps1                         same, for PowerShell
 
 .claude/skills/<id>/SKILL.md                 generated pointer  (claude-code)
 CLAUDE.md                                    managed block      (claude-code)
@@ -118,6 +121,7 @@ or differ between Windows and macOS checkouts. A manifest written by a newer
 npx aictx                                        # wizard
 npx aictx install --skill coach --integration codegraph --target codex
 npx aictx update --dry-run                       # what would change
+npx aictx setup codegraph                        # run its install commands, after confirming
 npx aictx remove coach --target cursor
 npx aictx list                                   # catalogue + what this project has
 ```

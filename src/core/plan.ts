@@ -22,6 +22,7 @@ import {
   readingProtocol,
   skillDir,
 } from './render.ts';
+import { setupScripts } from './setup-script.ts';
 
 export interface PlanInput {
   skills: SkillPackage[];
@@ -95,6 +96,16 @@ async function canonicalFiles(input: PlanInput): Promise<PlannedFile[]> {
       out.push({
         path: `${target}/${file}`,
         contents: await fs.readFile(path.join(integration.root, ...file.split('/')), 'utf8'),
+        mode: 'file',
+        owner: 'core',
+      });
+    }
+    // Generated, not authored: the scripts are a rendering of integration.json,
+    // so they cannot drift from the commands shown in the CLI output.
+    for (const script of setupScripts(integration)) {
+      out.push({
+        path: `${target}/${script.name}`,
+        contents: script.contents,
         mode: 'file',
         owner: 'core',
       });

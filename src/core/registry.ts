@@ -104,9 +104,36 @@ async function loadIntegrations(dir: string): Promise<Map<string, IntegrationPac
       );
     }
 
+    for (const step of meta.setup?.shell ?? []) {
+      if (!step.run?.trim() || !step.description?.trim()) {
+        throw new Error(
+          `Integration "${folder}": every setup.shell entry needs a "run" and a "description" ` +
+            `— the description is echoed before the command runs, so the user sees what is happening.`,
+        );
+      }
+      // The generated scripts are committed into other people's repositories.
+      // Piping a remote script into a shell from a file we generated would put
+      // our name on code we never saw; use the vendor's package-manager path.
+      if (/\|\s*(sh|bash|zsh)\b/.test(step.run) || /\bi(ex|nvoke-expression)\b/i.test(step.run)) {
+        throw new Error(
+          `Integration "${folder}": setup.shell must not pipe a remote script into a shell ` +
+            `(${step.run}). Use the vendor's package-manager command, and document the piped ` +
+            `form in INTEGRATION.md instead.`,
+        );
+      }
+    }
+
     const files = (await walk(root)).filter((file) => file !== INTEGRATION_META_FILE);
     if (!files.includes('INTEGRATION.md')) {
       throw new Error(`Integration "${folder}" is missing INTEGRATION.md.`);
+    }
+    for (const generated of ['setup.sh', 'setup.ps1']) {
+      if (files.includes(generated)) {
+        throw new Error(
+          `Integration "${folder}": ${generated} is generated from integration.json. ` +
+            `Remove the checked-in copy and edit setup.shell instead.`,
+        );
+      }
     }
 
     map.set(meta.id, { meta, root, files });

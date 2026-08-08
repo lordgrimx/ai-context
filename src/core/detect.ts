@@ -1,4 +1,4 @@
-import type { IntegrationPackage } from './types.ts';
+import type { IntegrationPackage, IntegrationSetup } from './types.ts';
 import { fromPosix, pathExists } from '../utils/fs.ts';
 
 export interface DetectionResult {
@@ -9,7 +9,7 @@ export interface DetectionResult {
   /** The marker that matched, for a specific message. */
   matched?: string;
   homepage: string;
-  install: { label: string; command: string }[];
+  setup: IntegrationSetup;
 }
 
 /**
@@ -43,7 +43,7 @@ export async function detectIntegrations(
         present: matched !== undefined,
         matched,
         homepage: integration.meta.homepage,
-        install: integration.meta.install ?? [],
+        setup: integration.meta.setup ?? {},
       };
     }),
   );

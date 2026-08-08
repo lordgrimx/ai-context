@@ -77,8 +77,11 @@ alongside `verification/`.
 
 ## Installation
 
-This CLI does not install Ponytail. It is a plugin, installed through your agent's
-own marketplace:
+Mostly **not scriptable**, and that is a property of the tool rather than an
+omission here: Ponytail is a plugin, and its install commands are typed into your
+agent, not into a shell.
+
+Type these into Claude Code:
 
 ```
 /plugin marketplace add DietrichGebert/ponytail
@@ -87,9 +90,14 @@ own marketplace:
 
 Codex: `codex plugin marketplace add DietrichGebert/ponytail` then
 `codex plugin add ponytail@ponytail`.
-Gemini CLI: `gemini extensions install https://github.com/DietrichGebert/ponytail`.
+Copilot CLI: `copilot plugin marketplace add DietrichGebert/ponytail` then
+`copilot plugin install ponytail@ponytail`.
 Cursor and Windsurf: copy the vendor's rules file into `.cursor/rules/` or
 `.windsurf/rules/`.
+
+The one shell-installable path is Gemini CLI, so the generated `setup.sh` /
+`setup.ps1` next to this file runs that and prints everything else. `npx aictx
+setup ponytail` does the same after confirming.
 
 Detection here only checks for those editor rule files in this project. Plugin
 installs live in your agent's configuration, outside the project, so "not found"

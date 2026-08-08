@@ -25,6 +25,13 @@ export { loadRegistry, resolveSelection } from './registry.ts';
 export { buildPlan } from './plan.ts';
 export { applyPlan } from './installer.ts';
 export { emptyManifest, manifestPath, readManifest, writeManifest } from './manifest.ts';
-export { CANONICAL_DIR, MANIFEST_PATH, contentRoot, packageVersion } from './paths.ts';
+export {
+  CANONICAL_DIR,
+  MANIFEST_PATH,
+  canonicalIntegrationDir,
+  contentRoot,
+  packageVersion,
+} from './paths.ts';
+export { setupScripts } from './setup-script.ts';
 export type { OperationOptions, OperationOutcome, Selection } from './operations.ts';
 export { install, remove, status } from './operations.ts';

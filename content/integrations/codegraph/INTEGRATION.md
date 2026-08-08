@@ -60,13 +60,26 @@ things; it does not remove the obligation to check them.
 
 ## Installation
 
-This CLI does not install CodeGraph. Install it yourself:
+A `setup.sh` and `setup.ps1` sit next to this file, generated from the
+integration metadata. Either run one directly, or let the CLI do it — it prints
+every command and asks first:
+
+```bash
+npx aictx setup codegraph
+```
+
+Both do the same three things:
 
 ```bash
 npm i -g @colbymchenry/codegraph
 codegraph install
 codegraph init
 ```
+
+The vendor also offers piped installers
+(`curl -fsSL … | sh`, `irm … | iex`). Those are not in the generated script on
+purpose — a file committed into this repository should not fetch and execute
+code nobody reviewed. Use them yourself if you prefer; see the upstream README.
 
 Detection here looks only for a `.codegraph/` directory in this project. Its
 absence means "not indexed here", not "not installed" — the binary and the MCP

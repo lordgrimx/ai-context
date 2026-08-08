@@ -62,8 +62,34 @@ export interface IntegrationMeta {
   provides: string[];
   /** Best-effort presence check. Project-relative paths; any hit counts. */
   detect?: { paths?: string[] };
-  /** The vendor's install commands, verbatim. Never executed by this CLI. */
-  install?: { label: string; command: string }[];
+  /** How the user installs the tool. Split by where the command actually runs. */
+  setup?: IntegrationSetup;
+}
+
+export interface IntegrationSetup {
+  /**
+   * Commands that run in a terminal. These become the generated `setup.sh` /
+   * `setup.ps1`, so they must be non-interactive and safe to re-run.
+   */
+  shell?: SetupCommand[];
+  /**
+   * Steps typed into an AI tool rather than a shell - plugin marketplace
+   * commands, editor configuration. A script can only print these.
+   */
+  manual?: ManualStep[];
+}
+
+export interface SetupCommand {
+  /** The vendor's command, verbatim. */
+  run: string;
+  /** One line explaining what it does, echoed before it runs. */
+  description: string;
+}
+
+export interface ManualStep {
+  /** Where the user types this - "Claude Code", "Cursor", ... */
+  context: string;
+  commands: string[];
 }
 
 /** A skill or context resolved from disk, with its file list. */

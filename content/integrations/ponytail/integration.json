@@ -2,26 +2,47 @@
   "id": "ponytail",
   "name": "Ponytail",
   "description": "Plugin that holds agents to a 'lazy senior developer' decision ladder so they write the minimum code that works instead of the most complete code they can imagine.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "homepage": "https://github.com/dietrichgebert/ponytail",
   "provides": ["code-volume-discipline", "over-engineering-review"],
   "detect": {
     "paths": [".cursor/rules/ponytail.mdc", ".windsurf/rules/ponytail.md"]
   },
-  "install": [
-    { "label": "Claude Code (1/2)", "command": "/plugin marketplace add DietrichGebert/ponytail" },
-    { "label": "Claude Code (2/2)", "command": "/plugin install ponytail@ponytail" },
-    { "label": "Codex (1/2)", "command": "codex plugin marketplace add DietrichGebert/ponytail" },
-    { "label": "Codex (2/2)", "command": "codex plugin add ponytail@ponytail" },
-    {
-      "label": "Gemini CLI",
-      "command": "gemini extensions install https://github.com/DietrichGebert/ponytail"
-    },
-    {
-      "label": "Copilot CLI (1/2)",
-      "command": "copilot plugin marketplace add DietrichGebert/ponytail"
-    },
-    { "label": "Copilot CLI (2/2)", "command": "copilot plugin install ponytail@ponytail" },
-    { "label": "Cursor / Windsurf", "command": "copy the vendor's rules file into .cursor/rules/ or .windsurf/rules/" }
-  ]
+  "setup": {
+    "shell": [
+      {
+        "run": "gemini extensions install https://github.com/DietrichGebert/ponytail",
+        "description": "Install the Gemini CLI extension (skip if you do not use Gemini CLI)"
+      }
+    ],
+    "manual": [
+      {
+        "context": "Claude Code",
+        "commands": [
+          "/plugin marketplace add DietrichGebert/ponytail",
+          "/plugin install ponytail@ponytail"
+        ]
+      },
+      {
+        "context": "Codex",
+        "commands": [
+          "codex plugin marketplace add DietrichGebert/ponytail",
+          "codex plugin add ponytail@ponytail"
+        ]
+      },
+      {
+        "context": "GitHub Copilot CLI",
+        "commands": [
+          "copilot plugin marketplace add DietrichGebert/ponytail",
+          "copilot plugin install ponytail@ponytail"
+        ]
+      },
+      {
+        "context": "Cursor / Windsurf",
+        "commands": [
+          "Copy the vendor's rules file into .cursor/rules/ or .windsurf/rules/"
+        ]
+      }
+    ]
+  }
 }

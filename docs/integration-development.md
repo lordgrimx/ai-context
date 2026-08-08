@@ -6,21 +6,24 @@ this system.
 
 ## The boundary
 
-This CLI **never installs, configures or runs a third-party tool.**
+Installing an integration **never runs a third-party installer as a side effect.**
+It writes files: a guidance doc, generated `setup.sh` / `setup.ps1`, and a
+manifest entry.
 
-It ships guidance, reports whether the tool looks present, and prints the
-vendor's own install command for the user to run. That boundary is deliberate:
+Running them is a separate, explicit step — either the user runs the script, or
+they run `aictx setup <id>`, which prints every command and asks before executing
+anything. Ticking a checkbox in a wizard is not consent to modify a machine.
 
-- Running someone else's installer on a user's machine from inside a wizard is
-  not something they asked for by picking a checkbox.
-- Vendors change their install story. A printed command that is one release out
-  of date is a small annoyance; a wrapper that silently does the wrong thing is
-  not.
-- Several of these tools install globally or as an editor plugin. There is
-  nothing project-local to install even in principle.
+Two further limits fall out of that:
 
-An integration therefore adds exactly two things to a project: a markdown doc
-under `.ai-context/integrations/<id>/`, and an entry in the manifest.
+- **Only shell steps are automated.** A plugin-marketplace command is typed into
+  an AI tool, not a shell. The scripts print those and stop; pretending otherwise
+  would produce a script that silently does half a job.
+- **No `curl … | sh`.** Where a vendor offers both a piped remote installer and a
+  package-manager command, the script uses the package manager. A generated file
+  committed into someone's repository should not fetch and execute code nobody
+  reviewed. `loadRegistry` rejects such a command outright; document the piped
+  form in `INTEGRATION.md` as an option the user can choose.
 
 ## Capabilities, not products
 
@@ -47,6 +50,11 @@ content/integrations/<id>/
 └── INTEGRATION.md      required - how an agent should use the tool
 ```
 
+`setup.sh` and `setup.ps1` are **generated** from `integration.json` at install
+time — do not check them in. The registry rejects a folder that contains them,
+because two sources for the same commands is exactly how the printed output and
+the script drift apart.
+
 ### `integration.json`
 
 ```json
@@ -58,9 +66,14 @@ content/integrations/<id>/
   "homepage": "https://github.com/owner/repo",
   "provides": ["code-search"],
   "detect": { "paths": [".codegraph"] },
-  "install": [
-    { "label": "npm (any OS)", "command": "npm i -g @owner/tool" }
-  ]
+  "setup": {
+    "shell": [
+      { "run": "npm i -g @owner/tool", "description": "Install the CLI globally" }
+    ],
+    "manual": [
+      { "context": "Claude Code", "commands": ["/plugin install tool@tool"] }
+    ]
+  }
 }
 ```
 
@@ -70,7 +83,18 @@ content/integrations/<id>/
 | `homepage` | yes | must be `https://` — the user needs somewhere to verify what they are about to install |
 | `provides` | yes | at least one capability tag |
 | `detect.paths` | no | project-relative markers; **any** hit counts |
-| `install` | no in the schema, yes in practice | the vendor's commands, **verbatim** |
+| `setup.shell` | — | commands that run in a terminal; become the generated scripts |
+| `setup.manual` | — | steps typed into an AI tool; only ever printed |
+
+At least one of `setup.shell` / `setup.manual` must be present, or the user has
+no way to install the tool.
+
+### Shell steps must be safe to re-run
+
+They land in a script people will run more than once. Prefer idempotent commands
+(`npm i -g` is), and give each one a `description` — it is echoed before the
+command runs, so the user sees what is about to happen rather than a bare line
+of shell.
 
 ### Detection is best-effort
 
@@ -141,7 +165,9 @@ its own release cadence, and a copy here goes stale silently.
 - [ ] `integration.json` with `id` matching the folder, https `homepage`, and at least one `provides` tag
 - [ ] Capability tags reuse existing names where they fit
 - [ ] `detect.paths` contains only markers you have confirmed
-- [ ] `install` commands quoted verbatim from upstream
+- [ ] `setup.shell` commands quoted verbatim from upstream, idempotent, no remote pipes
+- [ ] Steps that are typed into an AI tool are in `setup.manual`, not `setup.shell`
+- [ ] No `setup.sh` / `setup.ps1` checked in — they are generated
 - [ ] `INTEGRATION.md` has "when not to trust it" and an overlap section
 - [ ] No vendor content copied in
 - [ ] `npm test` passes
