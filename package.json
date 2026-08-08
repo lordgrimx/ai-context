@@ -1,0 +1,63 @@
+{
+  "name": "@sabrialperenkaya/ai-context",
+  "version": "0.2.0",
+  "description": "AI development context management system - install and manage skills, rules, context managers and external tool integrations across AI coding tools.",
+  "type": "module",
+  "bin": {
+    "aictx": "dist/cli/index.js"
+  },
+  "main": "dist/core/index.js",
+  "exports": {
+    ".": "./dist/core/index.js",
+    "./adapters": "./dist/adapters/index.js"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sabrialperenkaya/ai-context.git"
+  },
+  "homepage": "https://github.com/sabrialperenkaya/ai-context#readme",
+  "bugs": {
+    "url": "https://github.com/sabrialperenkaya/ai-context/issues"
+  },
+  "files": [
+    "dist",
+    "content",
+    "docs",
+    "README.md",
+    "README.tr.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types \"test/**/*.test.ts\"",
+    "dev": "node --experimental-strip-types src/cli/index.ts"
+  },
+  "keywords": [
+    "ai",
+    "skills",
+    "context",
+    "agents",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "codegraph",
+    "ponytail"
+  ],
+  "author": "Sabri Alperen Kaya",
+  "license": "MIT",
+  "dependencies": {
+    "@clack/prompts": "^0.11.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.2"
+  }
+}

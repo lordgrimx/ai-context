@@ -1,0 +1,8 @@
+# Keep everything LF in the repository. The installer normalises line endings
+# before hashing, so a CRLF checkout would not break idempotency - but content/
+# files are copied verbatim into other people's projects, and shipping CRLF
+# markdown to macOS and Linux users is avoidable churn.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

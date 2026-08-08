@@ -1,0 +1,39 @@
+import { adapters } from '../adapters/index.ts';
+import { color, line } from '../utils/log.ts';
+
+export function printHelp(): void {
+  line(`${color.bold('aictx')} - AI development context management`);
+  line();
+  line('Installs skills and context managers into a project and wires them up for');
+  line('whichever AI coding tools that project uses.');
+  line();
+  line(color.bold('Usage'));
+  line('  npx aictx                       interactive setup wizard');
+  line('  npx aictx install [options]     install or add to what is installed');
+  line('  npx aictx update                re-render everything at the current version');
+  line('  npx aictx remove <id...>        remove skills, contexts or tools');
+  line('  npx aictx list                  show the catalogue and what this project has');
+  line();
+  line(color.bold('Options'));
+  line('  --skill <id>       skill to install (repeatable)');
+  line('  --context <id>     context manager to install (repeatable)');
+  line('  --integration <id> external tool the context should use (repeatable)');
+  line('  --target <id>      AI tool to configure (repeatable)');
+  line('  --cwd <path>       project directory (default: current directory)');
+  line('  --force            replace files that have local edits');
+  line('  --dry-run          show what would change, write nothing');
+  line('  --verbose          list unchanged files too');
+  line('  --yes              never prompt; assume non-interactive');
+  line('  --help, --version');
+  line();
+  line(color.bold('AI tools'));
+  for (const adapter of adapters) {
+    line(`  ${adapter.id.padEnd(14)} ${adapter.description}`);
+  }
+  line();
+  line(color.bold('Examples'));
+  line('  npx aictx install --skill coach --target claude-code --target codex');
+  line('  npx aictx install --context frontend-developer --target cursor');
+  line('  npx aictx update --dry-run');
+  line('  npx aictx remove coach --target cursor');
+}

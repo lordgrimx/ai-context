@@ -1,0 +1,8 @@
+{
+  "id": "frontend-developer",
+  "name": "Frontend Developer",
+  "description": "Domain context for frontend work: how the UI is structured, which decisions are already settled, what must not be broken, and how to verify a change.",
+  "version": "1.0.0",
+  "entry": "context.md",
+  "skills": ["coach"]
+}

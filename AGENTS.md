@@ -1,0 +1,61 @@
+# Working in this repository
+
+`aictx` installs AI skills and domain contexts into other projects and renders
+them for each AI coding tool. Start with [README.md](README.md).
+
+## Where things go
+
+| You want to | Do this | Read first |
+|---|---|---|
+| Add a skill | Create `content/skills/<id>/` | [docs/skill-development.md](docs/skill-development.md) |
+| Add a context manager | Create `content/contexts/<id>/` | [docs/context-development.md](docs/context-development.md) |
+| Support an external tool | Create `content/integrations/<id>/` | [docs/integration-development.md](docs/integration-development.md) |
+| Support a new AI tool | Add `src/adapters/<tool>.ts`, register it in `src/adapters/index.ts` | [docs/adapter-development.md](docs/adapter-development.md) |
+| Change install behaviour | `src/core/` | [docs/installation.md](docs/installation.md) |
+
+Skills, contexts and integrations are discovered from folders. There is no list
+to register them in — do not add one.
+
+## Invariants
+
+Break these and the system stops being safe to run twice:
+
+1. **Adapters are pure.** `plan()` reads no filesystem, no clock, no environment.
+   Impurity makes every file look hand-edited on the next run.
+2. **Core knows no AI tool.** Nothing in `src/core/` may reference a tool's paths
+   or formats. The dependency direction is `cli → core`, `adapters → core/types`.
+3. **Bodies live once.** Skill and context content is installed to `.ai-context/`;
+   adapters emit pointers, never copies.
+4. **Shared human files use `mode: 'block'`.** Never take ownership of a whole
+   `AGENTS.md`, `CLAUDE.md` or `GEMINI.md`.
+5. **A `id` is permanent.** It is the manifest key; renaming orphans files in
+   every project that installed it.
+6. **Never overwrite an edited file without asking.** The manifest hash is what
+   distinguishes "upstream changed" from "the user changed it".
+7. **Never install, configure or run a third-party tool.** Integrations ship
+   guidance and print the vendor's own command. Detection is read-only and
+   project-local; "not found" never means "not installed".
+8. **Workflows depend on capabilities, not products.** Write `code-search`, not
+   `codegraph`, so a future tool slots in without editing a workflow.
+
+## Before reporting a change done
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+Then verify end to end against a scratch directory, because the tests cover the
+plumbing and not the output:
+
+```bash
+node dist/cli/index.js install --context frontend-developer --target claude-code --cwd /tmp/scratch --yes
+node dist/cli/index.js install --context frontend-developer --target claude-code --cwd /tmp/scratch --yes  # must report no changes
+node dist/cli/index.js remove --target claude-code --cwd /tmp/scratch --yes                                # must leave the project clean
+```
+
+The second install reporting anything other than "already up to date" means an
+adapter is impure or a renderer is non-deterministic.
+
+Report what you actually ran. If a check failed, show its output.
