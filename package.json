@@ -19,11 +19,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sabrialperenkaya/ai-context.git"
+    "url": "git+https://github.com/lordgrimx/ai-context.git"
   },
-  "homepage": "https://github.com/sabrialperenkaya/ai-context#readme",
+  "homepage": "https://github.com/lordgrimx/ai-context#readme",
   "bugs": {
-    "url": "https://github.com/sabrialperenkaya/ai-context/issues"
+    "url": "https://github.com/lordgrimx/ai-context/issues"
   },
   "files": [
     "dist",
@@ -51,7 +51,7 @@
     "codegraph",
     "ponytail"
   ],
-  "author": "Sabri Alperen Kaya",
+  "author": "Sabri Alperen Kaya (https://github.com/lordgrimx)",
   "license": "MIT",
   "dependencies": {
     "@clack/prompts": "^0.11.0"

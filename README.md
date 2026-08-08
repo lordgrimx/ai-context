@@ -11,6 +11,13 @@ npx @sabrialperenkaya/ai-context
 
 That starts a wizard: pick skills, contexts, integrations and tools, done.
 
+To run the unreleased `main` instead, npm can install straight from the repo —
+`prepare` builds it for you:
+
+```bash
+npx github:lordgrimx/ai-context
+```
+
 ## What problem this solves
 
 An agent starting a session in your repository knows nothing about it. It

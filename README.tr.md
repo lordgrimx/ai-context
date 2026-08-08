@@ -11,6 +11,13 @@ npx @sabrialperenkaya/ai-context
 
 Sihirbaz açılır: skill'leri, context'leri, entegrasyonları ve araçları seç, bitti.
 
+Yayınlanmamış `main` dalını denemek istersen npm doğrudan repodan da kurabilir —
+`prepare` script'i derlemeyi kendisi yapar:
+
+```bash
+npx github:lordgrimx/ai-context
+```
+
 ## Hangi problemi çözüyor
 
 Bir agent senin repona ilk kez girdiğinde projeyi hiç tanımıyor. Mimariyi
