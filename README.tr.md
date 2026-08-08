@@ -197,6 +197,22 @@ Bir değişikliği uçtan uca denemek için:
 node dist/cli/index.js install --context frontend-developer --target claude-code --cwd /tmp/deneme --yes
 ```
 
+## Sürüm çıkarma
+
+npm ve GitHub'ı senkron tutan şey `npm version`: `package.json`'ı yükseltir,
+commit atar ve aynı isimde bir git tag'i oluşturur — hepsi tek adımda.
+
+```bash
+npm test && npm run build
+npm version patch        # ya da minor / major — commit + tag
+git push --follow-tags
+npm publish
+```
+
+Önce push, sonra publish — böylece npm'de var olan her sürüm GitHub'da da vardır.
+`prepare` script'i hem yayında hem git kurulumunda `dist/`'i yeniden derler, yani
+unutulacak ayrı bir build adımı yok.
+
 ## Tasarım kararları
 
 Buraya yazıldılar çünkü en çok yeniden tartışılacak olanlar bunlar:

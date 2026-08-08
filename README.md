@@ -188,6 +188,22 @@ Try a change end to end against a scratch project:
 node dist/cli/index.js install --context frontend-developer --target claude-code --cwd /tmp/scratch --yes
 ```
 
+## Releasing
+
+npm and GitHub are kept in sync by `npm version`, which bumps `package.json`,
+commits, and creates a matching git tag in one step:
+
+```bash
+npm test && npm run build
+npm version patch        # or minor / major — commits and tags
+git push --follow-tags
+npm publish
+```
+
+Publish *after* pushing, so a version that exists on npm always exists on GitHub.
+`prepare` rebuilds `dist/` on both publish and git installs, so there is no
+separate build step to forget.
+
 ## Design decisions
 
 Recorded here because they are the ones most likely to be re-litigated:
