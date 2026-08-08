@@ -40,12 +40,32 @@ Break these and the system stops being safe to run twice:
 8. **Workflows depend on capabilities, not products.** Write `code-search`, not
    `codegraph`, so a future tool slots in without editing a workflow.
 
+## Keep the code documentation in sync
+
+`docs-sync/` holds three human-facing pages per source file. **After changing a
+source file's public surface** — adding, removing, renaming or re-signaturing an
+export, changing what it returns, changing its dependencies — update its pages
+and rebuild the index:
+
+```bash
+npx aictx docs
+```
+
+Use the `docs-sync` skill (`/docs-sync` in Claude Code) to write the pages; it
+carries the format contract. Skip this when you changed only the inside of a
+function and nothing about how it is called — re-documenting an unchanged
+contract is churn.
+
+`npx aictx docs --check` fails when the index is stale, a page documents deleted
+code, or a source file has no pages. Treat its output as a task list.
+
 ## Before reporting a change done
 
 ```bash
 npm run typecheck
 npm test
 npm run build
+npx aictx docs --check
 ```
 
 Then verify end to end against a scratch directory, because the tests cover the

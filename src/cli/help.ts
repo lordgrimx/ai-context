@@ -14,6 +14,7 @@ export function printHelp(): void {
   line('  npx aictx setup [id...]         run an integration\'s install commands');
   line('  npx aictx remove <id...>        remove skills, contexts or tools');
   line('  npx aictx list                  show the catalogue and what this project has');
+  line('  npx aictx docs                  rebuild docs-sync/index.html, report drift');
   line();
   line(color.bold('Options'));
   line('  --skill <id>       skill to install (repeatable)');
@@ -24,6 +25,9 @@ export function printHelp(): void {
   line('  --force            replace files that have local edits');
   line('  --dry-run          show what would change, write nothing');
   line('  --verbose          list unchanged files too');
+  line('  --check            docs: fail if the index is stale or coverage is missing');
+  line('  --docs-root <dir>  docs: where the pages live (default: docs-sync)');
+  line('  --source-root <d>  docs: directory to check for coverage (repeatable)');
   line('  --yes              never prompt; assume non-interactive');
   line('  --help, --version');
   line();

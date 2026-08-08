@@ -13,6 +13,7 @@ than no context folder, because agents act on it confidently.
 | Changed where a kind of file belongs | `architecture/` |
 | Changed the build, test or lint commands | `verification/verification.md` |
 | Established a convention worth enforcing | `rules/` |
+| Changed a file's exports, signatures or return shapes | its `docs-sync/` pages, if the `docs-sync` skill is installed |
 | Retired a pattern that used to be standard | Supersede the decision; note it under "Known rough edges" |
 
 ## When *not* to update

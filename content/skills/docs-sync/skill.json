@@ -1,0 +1,7 @@
+{
+  "id": "docs-sync",
+  "name": "Docs Sync",
+  "description": "Write and maintain three human-facing pages per source file - architecture, per-function reference, and usage - then rebuild the browsable index. Use when asked to document code, after changing a source file's public surface, or when `aictx docs --check` reports drift.",
+  "version": "1.0.0",
+  "tags": ["documentation", "maintenance"]
+}

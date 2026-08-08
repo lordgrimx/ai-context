@@ -147,6 +147,8 @@ npx aictx update --dry-run                       # preview, write nothing
 npx aictx setup codegraph                        # run its install commands, after confirming
 npx aictx remove coach --target cursor
 npx aictx list                                   # catalogue + what this project has
+npx aictx docs                                   # rebuild docs-sync/index.html + coverage report
+npx aictx docs --check                           # fail if documentation is stale
 ```
 
 Flags: `--skill`, `--context`, `--integration`, `--target` (repeatable), `--cwd`,
@@ -173,6 +175,7 @@ Commit `.ai-context/` — that is the point. Review changes to it like code.
 | Add an external tool integration | [docs/integration-development.md](docs/integration-development.md) |
 | Add an AI tool | [docs/adapter-development.md](docs/adapter-development.md) |
 | Understand install / update / remove | [docs/installation.md](docs/installation.md) |
+| Document the code (`/docs-sync`) | [docs/documentation-system.md](docs/documentation-system.md) |
 
 Turkish translations of all five live in [docs/tr/](docs/tr/). Content under
 `content/` stays English on purpose — its reader is an agent, and these tools

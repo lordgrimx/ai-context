@@ -59,3 +59,8 @@ which part and why — scaling the work down is not your call.
 If this change makes something in `architecture/` untrue, or settles a question
 worth recording, update it now. See
 [`keeping-context-current.md`](keeping-context-current.md).
+
+If you changed a file's public surface — exports, signatures, return shapes,
+dependencies — and the `docs-sync` skill is installed, update that file's pages
+too. Documentation that describes the previous signature is worse than none,
+because a reader will act on it.

@@ -33,5 +33,8 @@ export {
   packageVersion,
 } from './paths.ts';
 export { setupScripts } from './setup-script.ts';
+export type { DocEntry, DocKind, DocsReport } from './docs-index.ts';
+export { DOCS_ROOT, DOC_KINDS, parseFrontmatter, scanDocs } from './docs-index.ts';
+export { renderIndexHtml } from './docs-html.ts';
 export type { OperationOptions, OperationOutcome, Selection } from './operations.ts';
 export { install, remove, status } from './operations.ts';

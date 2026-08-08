@@ -150,6 +150,8 @@ npx aictx update --dry-run                       # önizle, hiçbir şey yazma
 npx aictx setup codegraph                        # kurulum komutlarını onay alarak çalıştır
 npx aictx remove coach --target cursor
 npx aictx list                                   # katalog + bu projede ne var
+npx aictx docs                                   # docs-sync/index.html + kapsam raporu
+npx aictx docs --check                           # dokümantasyon bayatsa hata ver
 ```
 
 Bayraklar: `--skill`, `--context`, `--integration`, `--target` (tekrarlanabilir),
@@ -178,6 +180,7 @@ gözden geçir.
 | Harici araç entegrasyonu ekle | [docs/integration-development.md](docs/integration-development.md) |
 | Yeni AI aracı ekle | [docs/adapter-development.md](docs/adapter-development.md) |
 | install / update / remove nasıl çalışıyor | [docs/installation.md](docs/installation.md) |
+| Kodu belgele (`/docs-sync`) | [docs/documentation-system.md](docs/documentation-system.md) |
 
 **Türkçeleri:** [docs/tr/](docs/tr/) — aynı dokümanların Türkçe karşılıkları.
 

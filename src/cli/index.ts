@@ -2,15 +2,16 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { loadRegistry, packageVersion } from '../core/index.ts';
+import { DOCS_ROOT, loadRegistry, packageVersion } from '../core/index.ts';
 import { runInstallCommand } from './commands/install.ts';
 import { runListCommand } from './commands/list.ts';
+import { runDocsCommand } from './commands/docs.ts';
 import { runRemoveCommand } from './commands/remove.ts';
 import { runSetupCommand } from './commands/setup.ts';
 import { printHelp } from './help.ts';
 import { color, error, line } from '../utils/log.ts';
 
-const COMMANDS = ['install', 'update', 'remove', 'list', 'setup'] as const;
+const COMMANDS = ['install', 'update', 'remove', 'list', 'setup', 'docs'] as const;
 type Command = (typeof COMMANDS)[number];
 
 async function main(argv: string[]): Promise<number> {
@@ -27,6 +28,9 @@ async function main(argv: string[]): Promise<number> {
       force: { type: 'boolean', default: false },
       'dry-run': { type: 'boolean', default: false },
       verbose: { type: 'boolean', default: false },
+      check: { type: 'boolean', default: false },
+      'docs-root': { type: 'string' },
+      'source-root': { type: 'string', multiple: true, default: [] },
       yes: { type: 'boolean', short: 'y', default: false },
       help: { type: 'boolean', short: 'h', default: false },
       version: { type: 'boolean', short: 'v', default: false },
@@ -97,6 +101,15 @@ async function main(argv: string[]): Promise<number> {
         ids,
         interactive,
         assumeYes: parsed.values.yes ?? false,
+        dryRun: parsed.values['dry-run'] ?? false,
+      });
+
+    case 'docs':
+      return runDocsCommand({
+        projectRoot,
+        docsRoot: parsed.values['docs-root'] ?? DOCS_ROOT,
+        sourceRoots: (parsed.values['source-root'] ?? []).length > 0 ? parsed.values['source-root']! : ['src'],
+        check: parsed.values.check ?? false,
         dryRun: parsed.values['dry-run'] ?? false,
       });
 

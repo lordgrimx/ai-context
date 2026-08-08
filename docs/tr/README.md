@@ -9,6 +9,7 @@ Bu klasör `docs/` içeriğinin Türkçe karşılığıdır.
 | [integration-development.md](integration-development.md) | Nasıl harici araç entegrasyonu eklenir |
 | [adapter-development.md](adapter-development.md) | Nasıl yeni AI aracı desteklenir |
 | [installation.md](installation.md) | install / update / remove nasıl çalışıyor |
+| [documentation-system.md](documentation-system.md) | `/docs-sync` dokümantasyon sistemi |
 
 ## Bir uyarı
 
