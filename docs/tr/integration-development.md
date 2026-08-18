@@ -161,6 +161,59 @@ Aracın nasıl kullanılacağını anlat ve link ver. Kural dosyalarını veya p
 metnini `content/` içine taşıma. O, kendi lisansı ve kendi sürüm temposu olan
 başkasının emeğidir; buradaki bir kopya sessizce bayatlar.
 
+## Kaynak README'den başlamak
+
+Yukarıdaki tanımı elle yazmak, bir yıl boyunca sadece iki entegrasyonun
+gelmesinin sebebiydi. `aictx add` işin mekanik yarısını üstleniyor:
+
+```bash
+npx aictx add colbymchenry/codegraph
+```
+
+README'yi `raw.githubusercontent.com/<owner>/<repo>/HEAD/` adresinden indirir,
+kurulum gibi görünen kısmı çıkarır ve tanımı **projenin** içine —
+`.ai-context/sources/integrations/<id>/` altına — yazar; `content/` içine değil.
+Oradan sonrasında registry onu diğer klasörler gibi keşfeder.
+
+### Neyin adım olduğu, neyin olmadığı
+
+| Sonuç | Oraya ne düşer |
+|---|---|
+| `setup.shell` | Platformdan bağımsız paket yöneticileri (`npm i -g`, `pip install`, `cargo install`, …) ve bunlardan birinin kurduğu binary'nin çalıştırdığı devam komutları |
+| `setup.manual` | `/` ile başlayan satırlar — AI aracına yazılan slash komutları |
+| Adaylar | Platforma özgü yöneticiler (`brew`, `winget`), zaten kurulan bir paketi kuran ikinci bir yol, `<placeholder>` içeren kullanım örnekleri |
+| Reddedilen | Uzaktaki bir script'i shell'e pipe eden her şey. Gerekçesiyle kaydedilir; hiçbir bayrakla adıma dönüşmez |
+
+Shell bloğundaki diğer her şey atılır: `git clone`, `cd`, paketsiz `npm install`,
+`npm test` ve — `console` bloğunda — prompt'u olmayan her satır, çünkü onlar
+program çıktısıdır.
+
+### Sonuç bir taslaktır ve bunu söyler
+
+```json
+{
+  "provides": ["unclassified"],
+  "origin": { "kind": "readme", "url": "…", "fetchedAt": "…", "reviewed": false }
+}
+```
+
+`provides` bilinçli olarak tahmin edilmez. Workflow'lar yeteneğe göre yönlenir;
+bir README'nin tanıtım metninden etiket uydurmak, workflow'ların kimsenin
+sınıflandırmadığı bir aracı kullanmaya başlaması demektir. `unclassified`,
+entegrasyonu birisi ne işe yaradığına karar edene kadar etkisiz bırakır — dürüst
+varsayılan bu ve üretilen `REVIEW.md` dosyasının ilk maddesi de bu.
+
+`reviewed` `false` olduğu sürece üretilen `INTEGRATION.md` bir taslak uyarısı
+taşır ve CLI her kurulumda uyarır.
+
+### Birini `content/` içine terfi ettirmek
+
+Projeye özel bir entegrasyon genel olarak faydalı çıkarsa buraya taşı:
+`integration.json` dosyasını `content/integrations/<id>/` altına kopyala,
+`origin` alanını sil, `provides` yerine gerçek etiketleri yaz ve
+**`INTEGRATION.md` dosyasını elle yaz** — dağıtılan entegrasyonlar bunu zorunlu
+tutar ve "ne zaman güvenilmez" bölümü, bir üreticinin yazamayacağı bölümdür.
+
 ## Kontrol listesi
 
 - [ ] `integration.json`: `id` klasörle aynı, https `homepage`, en az bir `provides` etiketi

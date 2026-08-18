@@ -160,6 +160,59 @@ Describe how to use the tool and link to it. Do not vendor its rule files or
 prompt text into `content/`. It is someone else's work with its own license and
 its own release cadence, and a copy here goes stale silently.
 
+## Starting from the upstream README
+
+Writing the definition above by hand is the reason only two integrations shipped
+for a year. `aictx add` does the mechanical half:
+
+```bash
+npx aictx add colbymchenry/codegraph
+```
+
+It fetches the README from `raw.githubusercontent.com/<owner>/<repo>/HEAD/`,
+extracts what looks like installation, and writes a definition into the *project*
+at `.ai-context/sources/integrations/<id>/` — not into `content/`. From there the
+registry picks it up like any other folder.
+
+### What gets promoted, and what does not
+
+| Outcome | What lands there |
+|---|---|
+| `setup.shell` | Cross-platform package managers (`npm i -g`, `pip install`, `cargo install`, …) plus follow-up commands run by a binary one of them installed |
+| `setup.manual` | Lines starting with `/` — slash commands typed into an AI tool |
+| Candidates | Platform-specific managers (`brew`, `winget`), a second way to install a package already installed, usage examples containing `<placeholders>` |
+| Refused | Anything piping a remote script into a shell. Recorded with the reason; never promoted, by any flag |
+
+Everything else in a shell fence is dropped: `git clone`, `cd`, `npm install` with
+no package, `npm test`, and — in a `console` fence — any line without a prompt,
+because those are program output.
+
+### The result is a draft, and says so
+
+```json
+{
+  "provides": ["unclassified"],
+  "origin": { "kind": "readme", "url": "…", "fetchedAt": "…", "reviewed": false }
+}
+```
+
+`provides` is deliberately not guessed. Workflows dispatch on capability, so
+inventing a tag from a README's marketing copy would make workflows start using a
+tool nobody classified. `unclassified` makes the integration inert until somebody
+decides what it is actually for — which is the honest default, and the first item
+in the generated `REVIEW.md`.
+
+While `reviewed` is `false`, the generated `INTEGRATION.md` carries a draft
+notice and the CLI warns on every install.
+
+### Promoting one into `content/`
+
+When a project-local integration turns out to be generally useful, move it here:
+copy `integration.json` into `content/integrations/<id>/`, drop `origin`, replace
+`provides` with real tags, and **write `INTEGRATION.md` by hand** — the shipped
+integrations require one, and "when not to trust it" is the section a generator
+cannot produce.
+
 ## Checklist
 
 - [ ] `integration.json` with `id` matching the folder, https `homepage`, and at least one `provides` tag

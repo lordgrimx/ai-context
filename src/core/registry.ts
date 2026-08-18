@@ -9,12 +9,20 @@ import type {
   SkillMeta,
   SkillPackage,
 } from './types.ts';
-import { contentRoot } from './paths.ts';
+import { contentRoot, localIntegrationsRoot } from './paths.ts';
+import { FILL_IN_FILE } from './fill-in.ts';
 import { listDirectories, pathExists, readJson, walk } from '../utils/fs.ts';
 
 export const SKILL_META_FILE = 'skill.json';
 export const CONTEXT_META_FILE = 'context.json';
 export const INTEGRATION_META_FILE = 'integration.json';
+
+/**
+ * Files an `aictx add` source directory keeps as evidence rather than as content
+ * to install: the README the commands were read out of, and the review brief.
+ * They are the audit trail for the extraction, not part of the package.
+ */
+export const LOCAL_SOURCE_NOTES = ['README.source.md', 'REVIEW.md'];
 
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -23,13 +31,26 @@ const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
  *
  * Discovery is folder-driven on purpose: adding a skill means adding a folder,
  * never editing a central list that someone will forget to update.
+ *
+ * `projectRoot` additionally picks up integrations the project defined for
+ * itself under `.ai-context/sources/integrations/` - the ones `aictx add`
+ * derives from an upstream README. They are merged in last, so a project can
+ * override a shipped integration by id rather than being stuck with it.
  */
-export async function loadRegistry(root: string = contentRoot()): Promise<Registry> {
+export async function loadRegistry(
+  root: string = contentRoot(),
+  projectRoot?: string,
+): Promise<Registry> {
   const [skills, contexts, integrations] = await Promise.all([
     loadSkills(path.join(root, 'skills')),
     loadContexts(path.join(root, 'contexts')),
-    loadIntegrations(path.join(root, 'integrations')),
+    loadIntegrations(path.join(root, 'integrations'), { requireDoc: true }),
   ]);
+
+  if (projectRoot !== undefined) {
+    const local = await loadIntegrations(localIntegrationsRoot(projectRoot), { requireDoc: false });
+    for (const [id, pkg] of local) integrations.set(id, pkg);
+  }
 
   validateReferences(skills, contexts);
 
@@ -76,12 +97,37 @@ async function loadContexts(dir: string): Promise<Map<string, ContextPackage>> {
       );
     }
 
+    if (files.includes(FILL_IN_FILE)) {
+      throw new Error(
+        `Context "${folder}": ${FILL_IN_FILE} is generated from ${CONTEXT_META_FILE}. ` +
+          `Remove the checked-in copy and edit "fillIn" instead.`,
+      );
+    }
+    // A brief that names a file the context does not ship sends an agent to
+    // write into nothing. Cheaper to fail here than to find out in the project.
+    for (const target of meta.fillIn ?? []) {
+      if (!files.includes(target.path)) {
+        throw new Error(
+          `Context "${meta.id}": fillIn names "${target.path}", which does not exist in ${root}.`,
+        );
+      }
+      if (target.sources?.length > 0 && target.done?.length > 0) continue;
+      throw new Error(
+        `Context "${meta.id}": fillIn entry "${target.path}" needs both "sources" ` +
+          `(where the answers live in the target repository) and "done" (how to tell it is ` +
+          `finished). Without them the brief is just a list of files an agent will guess at.`,
+      );
+    }
+
     map.set(meta.id, { meta, root, files });
   }
   return map;
 }
 
-async function loadIntegrations(dir: string): Promise<Map<string, IntegrationPackage>> {
+async function loadIntegrations(
+  dir: string,
+  options: { requireDoc: boolean },
+): Promise<Map<string, IntegrationPackage>> {
   const map = new Map<string, IntegrationPackage>();
   for (const folder of await listDirectories(dir)) {
     const root = path.join(dir, folder);
@@ -123,8 +169,14 @@ async function loadIntegrations(dir: string): Promise<Map<string, IntegrationPac
       }
     }
 
-    const files = (await walk(root)).filter((file) => file !== INTEGRATION_META_FILE);
-    if (!files.includes('INTEGRATION.md')) {
+    const files = (await walk(root)).filter(
+      (file) => file !== INTEGRATION_META_FILE && !LOCAL_SOURCE_NOTES.includes(file),
+    );
+    // Shipped integrations must carry a hand-written doc; there is no excuse for
+    // publishing guidance nobody wrote. A project-local one may omit it and get a
+    // generated doc, because the alternative is refusing to install a tool at all
+    // until somebody writes prose about it.
+    if (options.requireDoc && !files.includes('INTEGRATION.md')) {
       throw new Error(`Integration "${folder}" is missing INTEGRATION.md.`);
     }
     for (const generated of ['setup.sh', 'setup.ps1']) {

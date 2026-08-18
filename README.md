@@ -9,7 +9,18 @@ and wire them up for whichever AI coding tools that project uses.
 npx @sabrialperenkaya/ai-context
 ```
 
-That starts a wizard: pick skills, contexts, integrations and tools, done.
+That starts a four-question wizard:
+
+1. **Skills and rules** — how the agent should behave, in any project. `coach`,
+   `orchestrator`.
+2. **Context** — what it needs to know about *this* repository. Installs the
+   folder structure, and a brief telling an agent how to fill it in.
+3. **External tools** — the ones that ship, plus any GitHub project you name: its
+   README is read for the install commands.
+4. **AI tools** — which of them get configured to read all of the above.
+
+Then it hands you the part it cannot do itself: a list of briefs to point an
+agent at.
 
 To run the unreleased `main` instead, npm can install straight from the repo —
 `prepare` builds it for you:
@@ -39,9 +50,9 @@ the point of it.
 
 | | What it is | Example |
 |---|---|---|
-| **Skill** | One reusable capability. Project-independent. | `coach` — surface the decision before writing the code |
+| **Skill** | One reusable capability. Project-independent. | `coach` — surface the decision before writing the code; `orchestrator` — delegate to workers and verify what comes back |
 | **Context manager** | Everything needed to work in one domain: architecture, decisions, rules, workflows, verification | `frontend-developer` |
-| **Integration** | How to take advantage of an external tool that is set up here | `codegraph`, `ponytail` |
+| **Integration** | How to take advantage of an external tool that is set up here | `codegraph`, `ponytail`, or anything you add from GitHub |
 | **Adapter** | How one AI tool wants to be configured | `claude-code`, `codex`, `cursor`, `gemini-cli` |
 
 A skill governs *how* an agent behaves anywhere. A context governs what it needs
@@ -55,13 +66,15 @@ delivery.
 ├── manifest.json                  what is installed, where, at which version
 ├── skills/coach/SKILL.md
 ├── integrations/<id>/INTEGRATION.md
+├── sources/integrations/<id>/     definitions this project added itself
 └── contexts/frontend-developer/
     ├── context.md                 entry point
+    ├── FILL-IN.md                 the brief for finishing the three below
     ├── architecture/              how the system works        ← fill in
     ├── decisions/                 why it works that way       ← fill in
     ├── rules/                     hard constraints
     ├── workflows/                 order of operations, impact analysis
-    └── verification/              how to prove nothing broke  ← adjust
+    └── verification/              how to prove nothing broke  ← fill in
 
 .claude/skills/…    CLAUDE.md    AGENTS.md    .cursor/rules/…    GEMINI.md
 ```
@@ -126,6 +139,44 @@ Where an integration overlaps with an installed skill, its doc says which wins.
 Ponytail owns *how much code to write*; `coach` keeps *surface the decision and
 explain it*. Two authorities repeating each other is how both get ignored.
 
+### Anything else on GitHub
+
+Two integrations shipped for a long time, because each one had to be written by
+hand. `aictx add` removes that step by reading the one document a project
+definitely keeps current — its README:
+
+```bash
+npx aictx add BurntSushi/ripgrep
+npx aictx add https://github.com/colbymchenry/codegraph --id graph
+```
+
+It fetches the README, pulls the install commands out of it, and writes a
+definition your project owns, under `.ai-context/sources/integrations/<id>/`. From
+there it is an ordinary integration: same rendering, same generated scripts, same
+`aictx setup`.
+
+Extraction is deliberately conservative, because a README is written for a person
+and describes several platforms at once:
+
+- **Only cross-platform package-manager commands become steps.** `brew install`
+  and `winget install` are recorded as choices, not run on everyone's machine.
+- **A second way to install the same package is a choice, not a second step.**
+  Running the npm *and* the pip install would install the tool twice.
+- **`curl … | sh` is refused, permanently.** Same rule as the hand-written
+  integrations; a file generated into your repository does not fetch and execute
+  code nobody reviewed. The command is recorded, with why it was refused, so you
+  can still choose to run it yourself.
+- **Usage examples are not install steps.** A line with `<placeholder>` in it, a
+  transcript's program output, and the clone-and-build block at the bottom of
+  every README are all left out.
+
+What comes back is a **draft**: `provides` is `unclassified`, `reviewed` is
+`false`, and every file that renders it says so. Next to it is `REVIEW.md`, a task
+list for finishing the job — capability tags first, because a tool left
+`unclassified` is installed but invisible to every workflow that could have used
+it. That brief is written to be handed to an agent, with the fetched README saved
+beside it as the evidence.
+
 ## Safe to run twice
 
 Every written file is hashed in the manifest.
@@ -141,7 +192,9 @@ Every written file is hashed in the manifest.
 
 ```bash
 npx @sabrialperenkaya/ai-context                 # wizard
+npx aictx install --skill coach --skill orchestrator --target claude-code
 npx aictx install --context frontend-developer --integration codegraph --target claude-code
+npx aictx add BurntSushi/ripgrep                 # read its README, add it as an integration
 npx aictx update                                 # re-render at current versions
 npx aictx update --dry-run                       # preview, write nothing
 npx aictx setup codegraph                        # run its install commands, after confirming
@@ -151,18 +204,31 @@ npx aictx docs                                   # rebuild docs-sync/index.html 
 npx aictx docs --check                           # fail if documentation is stale
 ```
 
-Flags: `--skill`, `--context`, `--integration`, `--target` (repeatable), `--cwd`,
-`--force`, `--dry-run`, `--verbose`, `--yes`.
+Flags: `--skill`, `--context`, `--integration`, `--target` (repeatable), `--id`,
+`--cwd`, `--force`, `--dry-run`, `--verbose`, `--yes`.
 
-## After installing
+## After installing: the part a CLI cannot do
 
-`architecture/` and `decisions/` ship as **placeholders** — the CLI cannot know
-your project, and a confidently wrong architecture file is worse than none.
+A context installs as a **scaffold**. `architecture/`, `decisions/` and the
+command table in `verification/` arrive as placeholders, because the CLI does not
+know your project — and a confidently wrong architecture file is worse than none.
 
-Fastest path: point an agent at the repository and ask it to draft both files,
-then correct what it got wrong. Reviewing a draft is far cheaper than writing one,
-and the corrections are the valuable part. With CodeGraph installed, that draft
-is much better, because the agent can explore rather than guess.
+So the instructions for finishing ship inside the context, as
+`contexts/<id>/FILL-IN.md`. For each placeholder it names three things:
+
+- **what the file has to end up containing**, in one sentence
+- **where the answers actually live in this repository** — `package.json` for the
+  stack, the lint config for the dependency rules that are genuinely enforced, the
+  git log for the decisions that cost somebody a weekend
+- **how to tell it is done**, as checkable statements rather than a feeling
+
+That brief is written for an agent, and every tool file points at it, so a session
+that opens `CLAUDE.md` or `AGENTS.md` finds out immediately that this context is
+unfinished and how to finish it. Point an agent at the repository, tell it to work
+through `FILL-IN.md`, then **review what it wrote** — reviewing a draft is far
+cheaper than writing one, and the corrections are the valuable part. With
+CodeGraph installed the draft is better, because the agent can explore rather than
+guess.
 
 Commit `.ai-context/` — that is the point. Review changes to it like code.
 
@@ -194,6 +260,9 @@ content/            data: what gets installed
 └── integrations/<id>/
 
 src/core/           registry, plan, installer, manifest, detection — knows no AI tool
+├── fill-in.ts        renders a context's FILL-IN.md brief
+├── readme-install.ts fetches a README and extracts install commands
+└── add-integration.ts turns that into a draft definition plus a review brief
 src/adapters/       one file per AI tool — knows only its own tool
 src/cli/            wizard and commands — knows no file formats
 docs/               how to extend each of the above
@@ -254,6 +323,23 @@ that distinguishes "upstream moved" from "the user edited it".
 Ticking a checkbox in a wizard is not consent to modify a machine, so `aictx
 setup` prints every command and asks first. Generated scripts never pipe a remote
 installer into a shell.
+
+**A scaffold ships with the brief for finishing it.** The gap between "context
+installed" and "context useful" is where this kind of tool usually dies, because
+the instructions for closing it live in a README and the agent that could close it
+never opens one. `FILL-IN.md` is generated from the context's own metadata, sits
+next to the placeholders, and is pointed at from every tool file.
+
+**A README-derived integration is a draft and says so.** Extraction is good enough
+to remove the work and not good enough to remove the review, so `reviewed` stays
+`false`, `provides` stays `unclassified`, and everything that renders it repeats
+that. The alternative — presenting a pattern match as a verified install — is how
+a wrong `npm i -g` ends up in somebody's shell.
+
+**Project-local definitions live outside `integrations/`.** Everything under
+`.ai-context/integrations/` is rendered and pruned; a hand-edited definition there
+would be deleted by the next `remove`. `sources/` is never manifest-tracked, which
+is exactly what makes it safe to edit.
 
 **Workflows depend on capabilities, not products.** A future code index replaces
 CodeGraph without editing a workflow.

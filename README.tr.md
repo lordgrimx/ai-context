@@ -9,7 +9,18 @@ o projenin kullandığı her AI kodlama aracı için otomatik yapılandırır.
 npx @sabrialperenkaya/ai-context
 ```
 
-Sihirbaz açılır: skill'leri, context'leri, entegrasyonları ve araçları seç, bitti.
+Dört soruluk bir sihirbaz açılır:
+
+1. **Skill'ler ve kurallar** — agent'ın her projede nasıl davranacağı. `coach`,
+   `orchestrator`.
+2. **Context** — *bu* repo hakkında bilmesi gerekenler. Hem klasör yapısını kurar,
+   hem de bir agent'a içeriği nasıl dolduracağını anlatan brief'i yazar.
+3. **Harici araçlar** — hazır gelenler, artı isim verdiğin herhangi bir GitHub
+   projesi: kurulum komutları README'sinden okunur.
+4. **AI araçları** — yukarıdakilerin hepsini hangi araçların okuyacağı.
+
+Sonunda kendi yapamayacağı kısmı sana devreder: bir agent'a yönlendireceğin
+brief'lerin listesi.
 
 Yayınlanmamış `main` dalını denemek istersen npm doğrudan repodan da kurabilir —
 `prepare` script'i derlemeyi kendisi yapar:
@@ -39,9 +50,9 @@ değil.
 
 | | Nedir | Örnek |
 |---|---|---|
-| **Skill** | Tek bir yeniden kullanılabilir yetenek. Projeden bağımsız. | `coach` — kod yazmadan önce kararı ortaya koy |
+| **Skill** | Tek bir yeniden kullanılabilir yetenek. Projeden bağımsız. | `coach` — kod yazmadan önce kararı ortaya koy; `orchestrator` — işi işçilere devret, dönen raporu doğrula |
 | **Context manager** | Bir alanda çalışmak için gereken her şey: mimari, kararlar, kurallar, workflow'lar, doğrulama | `frontend-developer` |
-| **Integration** | Projede kurulu harici bir araçtan nasıl faydalanılacağı | `codegraph`, `ponytail` |
+| **Integration** | Projede kurulu harici bir araçtan nasıl faydalanılacağı | `codegraph`, `ponytail` ya da GitHub'dan eklediğin herhangi bir araç |
 | **Adapter** | Bir AI aracının nasıl yapılandırılmak istediği | `claude-code`, `codex`, `cursor`, `gemini-cli` |
 
 Skill agent'ın *nasıl davranacağını* her yerde belirler. Context *burada* neyi
@@ -55,13 +66,15 @@ ise sadece teslimat katmanı.
 ├── manifest.json                  ne kurulu, nereye, hangi sürümde
 ├── skills/coach/SKILL.md
 ├── integrations/<id>/INTEGRATION.md
+├── sources/integrations/<id>/     projenin kendi eklediği tanımlar
 └── contexts/frontend-developer/
     ├── context.md                 giriş noktası
-    ├── architecture/              sistem nasıl çalışıyor      ← sen doldur
-    ├── decisions/                 neden böyle çalışıyor       ← sen doldur
+    ├── FILL-IN.md                 aşağıdaki üçünü doldurma brief'i
+    ├── architecture/              sistem nasıl çalışıyor      ← doldurulacak
+    ├── decisions/                 neden böyle çalışıyor       ← doldurulacak
     ├── rules/                     kesin kurallar
     ├── workflows/                 iş sırası, impact analysis
-    └── verification/              bir şeyi bozmadığını nasıl kanıtlarsın ← düzenle
+    └── verification/              bir şeyi bozmadığını nasıl kanıtlarsın ← doldurulacak
 
 .claude/skills/…    CLAUDE.md    AGENTS.md    .cursor/rules/…    GEMINI.md
 ```
@@ -129,6 +142,45 @@ dokümanı söyler. Ponytail *ne kadar kod yazılacağının* sahibi; `coach` is
 ortaya koyup açıklamanın*. Aynı şeyi tekrar eden iki otorite, ikisinin de göz ardı
 edilmesiyle sonuçlanır.
 
+### GitHub'daki diğer her şey
+
+Uzun süre sadece iki entegrasyon geldi, çünkü her biri elle yazılmak zorundaydı.
+`aictx add` bu adımı ortadan kaldırıyor: bir projenin kesinlikle güncel tuttuğu tek
+dokümanı, yani README'sini okuyor.
+
+```bash
+npx aictx add BurntSushi/ripgrep
+npx aictx add https://github.com/colbymchenry/codegraph --id graph
+```
+
+README'yi indirir, içinden kurulum komutlarını çıkarır ve senin projenin sahip
+olduğu bir tanımı `.ai-context/sources/integrations/<id>/` altına yazar. Oradan
+sonrası sıradan bir entegrasyondur: aynı üretim, aynı script'ler, aynı
+`aictx setup`.
+
+Çıkarım bilinçli olarak temkinli, çünkü README bir insan için yazılır ve aynı anda
+birden fazla platformu anlatır:
+
+- **Sadece platformdan bağımsız paket yöneticisi komutları adım olur.**
+  `brew install` ve `winget install` seçenek olarak kaydedilir, herkesin
+  makinesinde çalıştırılmaz.
+- **Aynı paketi kuran ikinci bir yol, ikinci bir adım değil bir seçenektir.**
+  Hem npm hem pip komutunu çalıştırmak aracı iki kez kurardı.
+- **`curl … | sh` kalıcı olarak reddedilir.** Elle yazılmış entegrasyonlarla aynı
+  kural: senin reponun içine üretilen bir dosya, kimsenin incelemediği kodu indirip
+  çalıştırmaz. Komut, reddedilme gerekçesiyle birlikte kaydedilir — istersen kendin
+  çalıştırırsın.
+- **Kullanım örnekleri kurulum adımı değildir.** İçinde `<placeholder>` geçen
+  satırlar, terminal çıktıları ve her README'nin dibindeki clone-and-build bloğu
+  dışarıda bırakılır.
+
+Dönen şey bir **taslaktır**: `provides` alanı `unclassified`, `reviewed` alanı
+`false` ve onu gösteren her dosya bunu açıkça yazar. Yanında `REVIEW.md` durur —
+işi bitirmek için bir görev listesi. İlk madde yetenek etiketleri, çünkü
+`unclassified` kalan bir araç kurulu olsa bile onu kullanabilecek her workflow için
+görünmezdir. O brief bir agent'a verilmek üzere yazılmıştır; indirilen README de
+kanıt olarak yanında durur.
+
 ## İki kez çalıştırmak güvenli
 
 Yazılan her dosyanın hash'i manifest'te tutulur.
@@ -144,7 +196,9 @@ Yazılan her dosyanın hash'i manifest'te tutulur.
 
 ```bash
 npx @sabrialperenkaya/ai-context                 # sihirbaz
+npx aictx install --skill coach --skill orchestrator --target claude-code
 npx aictx install --context frontend-developer --integration codegraph --target claude-code
+npx aictx add BurntSushi/ripgrep                 # README'sini oku, entegrasyon olarak ekle
 npx aictx update                                 # güncel sürümlerle yeniden üret
 npx aictx update --dry-run                       # önizle, hiçbir şey yazma
 npx aictx setup codegraph                        # kurulum komutlarını onay alarak çalıştır
@@ -155,18 +209,31 @@ npx aictx docs --check                           # dokümantasyon bayatsa hata v
 ```
 
 Bayraklar: `--skill`, `--context`, `--integration`, `--target` (tekrarlanabilir),
-`--cwd`, `--force`, `--dry-run`, `--verbose`, `--yes`.
+`--id`, `--cwd`, `--force`, `--dry-run`, `--verbose`, `--yes`.
 
-## Kurulumdan sonra
+## Kurulumdan sonra: CLI'ın yapamayacağı kısım
 
-`architecture/` ve `decisions/` **şablon** olarak gelir — CLI senin projeni
-bilemez ve kendinden emin şekilde yanlış bir mimari dosyası, hiç olmamasından
-kötüdür.
+Bir context **iskelet** olarak kurulur. `architecture/`, `decisions/` ve
+`verification/` içindeki komut tablosu şablon hâlinde gelir, çünkü CLI senin
+projeni bilemez — ve kendinden emin şekilde yanlış bir mimari dosyası, hiç
+olmamasından kötüdür.
 
-En hızlı yol: bir agent'ı repoya yönlendirip iki dosyayı taslak olarak
-yazdırmak, sonra yanlışlarını düzeltmek. Taslağı gözden geçirmek sıfırdan yazmaktan
-çok daha ucuz ve asıl değerli kısım düzeltmeler. CodeGraph kuruluysa bu taslak
-belirgin şekilde daha iyi çıkar, çünkü agent tahmin etmek yerine keşfedebilir.
+Bu yüzden işi bitirme talimatı context'in *içinde* gelir: `contexts/<id>/FILL-IN.md`.
+Her şablon dosya için üç şeyi söyler:
+
+- **dosyanın sonunda ne içermesi gerektiği**, tek cümlede
+- **cevapların bu repoda gerçekte nerede olduğu** — stack için `package.json`,
+  gerçekten zorunlu tutulan bağımlılık kuralları için lint config'i, birine bir
+  hafta sonuna mal olmuş kararlar için git log'u
+- **bittiğinin nasıl anlaşılacağı**, his değil kontrol edilebilir maddeler hâlinde
+
+Bu brief bir agent için yazılmıştır ve her araç dosyası ona işaret eder; yani
+`CLAUDE.md` veya `AGENTS.md` ile başlayan bir oturum, bu context'in yarım olduğunu
+ve nasıl tamamlanacağını hemen görür. Bir agent'ı repoya yönlendir, `FILL-IN.md`
+üzerinden çalışmasını iste, sonra **yazdığını gözden geçir** — taslağı gözden
+geçirmek sıfırdan yazmaktan çok daha ucuz ve asıl değerli kısım düzeltmeler.
+CodeGraph kuruluysa taslak daha iyi çıkar, çünkü agent tahmin etmek yerine
+keşfedebilir.
 
 `.ai-context/` klasörünü commit'le — amaç zaten bu. Değişikliklerini kod gibi
 gözden geçir.
@@ -202,6 +269,9 @@ content/            veri: kurulan içerik
 └── integrations/<id>/
 
 src/core/           registry, plan, installer, manifest, tespit — hiçbir AI aracını bilmez
+├── fill-in.ts        context'in FILL-IN.md brief'ini üretir
+├── readme-install.ts README indirir, kurulum komutlarını çıkarır
+└── add-integration.ts bunu taslak tanım + inceleme brief'ine dönüştürür
 src/adapters/       araç başına bir dosya — sadece kendi aracını bilir
 src/cli/            sihirbaz ve komutlar — dosya formatlarını bilmez
 docs/               yukarıdakilerin her birinin nasıl genişletileceği
@@ -262,6 +332,23 @@ hash *bizim yazdığımızdan farklı mı* olduğunu söyler — "kaynak güncel
 kutu işaretlemek, makineyi değiştirmeye verilen onay değildir; bu yüzden `aictx
 setup` her komutu gösterip önce onay ister. Üretilen script'ler uzaktaki bir
 kurulumu asla shell'e pipe etmez.
+
+**İskelet, kendisini tamamlama brief'iyle birlikte gelir.** "Context kuruldu" ile
+"context işe yarıyor" arasındaki boşluk, bu tür araçların genelde öldüğü yerdir:
+boşluğu kapatma talimatı bir README'de durur ve onu kapatabilecek agent hiçbir
+zaman README açmaz. `FILL-IN.md` context'in kendi metadata'sından üretilir,
+şablonların yanında durur ve her araç dosyasından ona işaret edilir.
+
+**README'den türetilen entegrasyon bir taslaktır ve bunu söyler.** Çıkarım işi
+ortadan kaldıracak kadar iyi, incelemeyi ortadan kaldıracak kadar değil; bu yüzden
+`reviewed` `false`, `provides` `unclassified` kalır ve onu gösteren her şey bunu
+tekrarlar. Alternatifi — bir pattern eşleşmesini doğrulanmış kurulum gibi sunmak —
+yanlış bir `npm i -g`'nin birinin terminalinde çalışmasının yoludur.
+
+**Projeye özel tanımlar `integrations/` dışında yaşar.**
+`.ai-context/integrations/` altındaki her şey üretilir ve seçimden çıkınca silinir;
+oraya elle yazılmış bir tanım ilk `remove`'da yok olurdu. `sources/` hiçbir zaman
+manifest'te izlenmez — düzenlenmesini güvenli kılan tam olarak bu.
 
 **Workflow'lar ürüne değil yeteneğe bağlıdır.** Gelecekte başka bir kod indeksi
 CodeGraph'in yerini hiçbir workflow düzenlenmeden alabilir.

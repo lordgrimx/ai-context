@@ -31,11 +31,17 @@ so a failure reading `content/` cannot leave a half-installed project.
 ├── manifest.json                            what is installed, where, at which version
 ├── README.md                                generated index for whoever opens this folder
 ├── skills/<id>/SKILL.md
-├── contexts/<id>/...
-└── integrations/<id>/
-    ├── INTEGRATION.md                    how to use an external tool set up here
-    ├── setup.sh                          generated from integration.json
-    └── setup.ps1                         same, for PowerShell
+├── contexts/<id>/
+│   ├── ...
+│   └── FILL-IN.md                        generated from context.json - the brief
+├── integrations/<id>/
+│   ├── INTEGRATION.md                    how to use an external tool set up here
+│   ├── setup.sh                          generated from integration.json
+│   └── setup.ps1                         same, for PowerShell
+└── sources/integrations/<id>/               definitions this project added itself
+    ├── integration.json                  the source of truth - edit this
+    ├── README.source.md                  the upstream README the commands came from
+    └── REVIEW.md                         what still needs checking
 
 .claude/skills/<id>/SKILL.md                 generated pointer  (claude-code)
 CLAUDE.md                                    managed block      (claude-code)
@@ -46,6 +52,11 @@ GEMINI.md                                    managed block      (gemini-cli)
 
 Bodies live in exactly one place. Tool files point at them. Adding a sixth tool
 duplicates nothing.
+
+Everything above `sources/` is managed: hashed in the manifest, re-rendered by
+`update`, deleted by `remove`. **`sources/` is not.** It holds definitions the
+project authored, so pruning it would delete the user's own work — which is
+exactly why it sits outside `integrations/` rather than inside it.
 
 ## Idempotency
 
@@ -120,14 +131,21 @@ or differ between Windows and macOS checkouts. A manifest written by a newer
 ```bash
 npx aictx                                        # wizard
 npx aictx install --skill coach --integration codegraph --target codex
+npx aictx add owner/repo                         # read its README, add it as an integration
 npx aictx update --dry-run                       # what would change
 npx aictx setup codegraph                        # run its install commands, after confirming
 npx aictx remove coach --target cursor
 npx aictx list                                   # catalogue + what this project has
 ```
 
-Flags: `--skill`, `--context`, `--integration`, `--target` (all repeatable), `--cwd`, `--force`,
-`--dry-run`, `--verbose`, `--yes`.
+Flags: `--skill`, `--context`, `--integration`, `--target` (all repeatable), `--id`,
+`--cwd`, `--force`, `--dry-run`, `--verbose`, `--yes`.
+
+`add` is the only command that touches the network, and it only ever reads: one
+GET to `raw.githubusercontent.com`. It writes a definition and installs it; it
+does not run the commands it found. `--force` there means "re-read the README and
+discard the current definition", which is the one case where a second `add` is
+destructive — without it, an existing definition is kept.
 
 `--dry-run` runs the entire pipeline and reports outcomes without writing —
 including the conflict detection, so it is a safe way to preview an update.

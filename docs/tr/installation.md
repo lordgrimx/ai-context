@@ -34,11 +34,17 @@ okunurken oluşan bir hata yarım kurulum bırakamaz.
 ├── manifest.json                            ne kurulu, nerede, hangi sürümde
 ├── README.md                                bu klasörü ilk açan için üretilmiş indeks
 ├── skills/<id>/SKILL.md
-├── contexts/<id>/...
-└── integrations/<id>/
-    ├── INTEGRATION.md                       burada kurulu harici araç nasıl kullanılır
-    ├── setup.sh                             integration.json'dan üretildi
-    └── setup.ps1                            aynısı, PowerShell için
+├── contexts/<id>/
+│   ├── ...
+│   └── FILL-IN.md                           context.json'dan üretildi — doldurma brief'i
+├── integrations/<id>/
+│   ├── INTEGRATION.md                       burada kurulu harici araç nasıl kullanılır
+│   ├── setup.sh                             integration.json'dan üretildi
+│   └── setup.ps1                            aynısı, PowerShell için
+└── sources/integrations/<id>/               projenin kendi eklediği tanımlar
+    ├── integration.json                     doğruluk kaynağı — düzenlenecek dosya
+    ├── README.source.md                     komutların çıkarıldığı kaynak README
+    └── REVIEW.md                            hâlâ kontrol edilmesi gerekenler
 
 .claude/skills/<id>/SKILL.md                 üretilmiş yönlendirici (claude-code)
 CLAUDE.md                                    yönetilen blok     (claude-code)
@@ -49,6 +55,11 @@ GEMINI.md                                    yönetilen blok     (gemini-cli)
 
 Gövdeler tam olarak tek bir yerde. Araç dosyaları onlara işaret eder. Altıncı bir
 araç eklemek hiçbir şeyi çoğaltmaz.
+
+`sources/` hariç yukarıdaki her şey yönetilir: manifest'te hash'lenir, `update`
+ile yeniden üretilir, `remove` ile silinir. **`sources/` yönetilmez.** İçinde
+projenin kendi yazdığı tanımlar durur; orayı budamak kullanıcının emeğini silmek
+olurdu — `integrations/` içinde değil de dışında olmasının sebebi tam olarak bu.
 
 ## Idempotency
 
@@ -126,6 +137,7 @@ bir hatadır.
 ```bash
 npx aictx                                        # sihirbaz
 npx aictx install --skill coach --integration codegraph --target codex
+npx aictx add owner/repo                         # README'sini oku, entegrasyon olarak ekle
 npx aictx update --dry-run                       # ne değişirdi
 npx aictx setup codegraph                        # kurulum komutlarını onay alarak çalıştır
 npx aictx remove coach --target cursor
@@ -133,7 +145,12 @@ npx aictx list                                   # katalog + bu projede ne var
 ```
 
 Bayraklar: `--skill`, `--context`, `--integration`, `--target` (tekrarlanabilir),
-`--cwd`, `--force`, `--dry-run`, `--verbose`, `--yes`.
+`--id`, `--cwd`, `--force`, `--dry-run`, `--verbose`, `--yes`.
+
+Ağa dokunan tek komut `add` ve sadece okur: `raw.githubusercontent.com` adresine
+tek bir GET. Bir tanım yazar ve onu kurar; bulduğu komutları çalıştırmaz. Oradaki
+`--force` "README'yi yeniden oku ve mevcut tanımı at" demektir — ikinci bir
+`add`'in yıkıcı olduğu tek durum budur; bayrak olmadan mevcut tanım korunur.
 
 `--dry-run` tüm boru hattını çalıştırır ve hiçbir şey yazmadan sonuçları
 raporlar — çakışma tespiti dâhil, yani bir güncellemeyi önizlemenin güvenli yolu.

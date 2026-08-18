@@ -46,7 +46,15 @@ content; a narrower context may legitimately have three.
   "description": "One sentence - decides when a tool loads this context.",
   "version": "1.0.0",
   "entry": "context.md",
-  "skills": ["coach"]
+  "skills": ["coach"],
+  "fillIn": [
+    {
+      "path": "architecture/architecture.md",
+      "purpose": "One sentence: what this file must end up containing.",
+      "sources": ["Where the answers live in the target repository."],
+      "done": ["A checkable statement that is true once the file is finished."]
+    }
+  ]
 }
 ```
 
@@ -54,6 +62,8 @@ content; a narrower context may legitimately have three.
 registry checks it at load time. `skills` lists skill ids that are installed
 alongside the context; contexts never copy a skill body, they reference it, so
 each skill keeps exactly one source of truth.
+
+`fillIn` is covered below.
 
 ## The layers
 
@@ -123,6 +133,50 @@ A shipped context cannot know the project it lands in. `architecture/` and
 Ship real content wherever it is genuinely portable — most reuse, change-safety
 and impact-analysis guidance is.
 
+## `fillIn` — the brief for finishing the scaffold
+
+Marking a file as a placeholder tells a reader not to trust it. It does not tell
+anyone how to fix it, and "somebody will fill this in later" is how a context
+stays a `TODO` tree forever.
+
+So every placeholder gets a `fillIn` entry, and the CLI renders them into
+`FILL-IN.md` inside the installed context. That file is generated — the registry
+rejects a checked-in copy, exactly like `setup.sh` — so it can never list a
+placeholder the context no longer ships.
+
+| Field | What goes in it |
+|---|---|
+| `path` | Context-relative path of the placeholder. Must be a file the context ships; the registry checks. |
+| `purpose` | One sentence: what the file must end up containing, and why a wrong answer costs more than a gap. |
+| `sources` | Where the answers live **in the target repository**. |
+| `done` | Checkable statements, rendered as a checklist. |
+
+`sources` is the field that does the work. The failure being prevented is an
+agent writing a plausible architecture from its priors instead of from this
+codebase, and the fix is naming the files it should have opened:
+
+```json
+"sources": [
+  "`package.json` - framework, build tool, test runner",
+  "Lint config - import restrictions there are dependency rules that are already enforced",
+  "The git log, for reverts and \"switch X to Y\" commits"
+]
+```
+
+Not this, which is a heading with extra words:
+
+```json
+"sources": ["Look at the project structure", "Understand the conventions"]
+```
+
+Write `done` as statements somebody could disagree with. "The architecture file is
+complete" cannot be checked. "Every `TODO` is either replaced or its row is
+deleted" can.
+
+Both fields are required for every entry — the registry refuses a `fillIn` target
+without them, because a brief that is only a list of file paths is a `TODO` list
+with extra steps.
+
 ## Avoiding duplication
 
 The most common failure in a context folder is the same fact stated in three
@@ -146,6 +200,8 @@ see whether it reads the layers in the intended order.
 - [ ] `context.md` with the layer table and the working protocol
 - [ ] Only layers that have real content
 - [ ] Placeholders clearly marked as placeholders
+- [ ] Every placeholder has a `fillIn` entry with real `sources` and `done`
+- [ ] No `FILL-IN.md` checked in — it is generated
 - [ ] Every rule has an id and a reason
 - [ ] No fact stated in two layers
 - [ ] `npm test` passes

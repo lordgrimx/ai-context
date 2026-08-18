@@ -23,6 +23,27 @@ export function canonicalIntegrationDir(integrationId: string): string {
 }
 
 /**
+ * Definitions the project authored for itself, as opposed to the ones that ship
+ * with this CLI.
+ *
+ * Deliberately outside `integrations/`: everything under there is rendered from
+ * a source and pruned when it leaves the selection, so a hand-edited definition
+ * living there would be deleted by the next `remove`. Nothing in `sources/` is
+ * ever tracked in the manifest, which is exactly what makes it safe to edit.
+ */
+export const LOCAL_SOURCES_DIR = `${CANONICAL_DIR}/sources`;
+
+/** Project-relative source directory of an integration added by `aictx add`. */
+export function localIntegrationSourceDir(integrationId: string): string {
+  return `${LOCAL_SOURCES_DIR}/integrations/${integrationId}`;
+}
+
+/** Absolute path of a project's local integration definitions, for the registry to scan. */
+export function localIntegrationsRoot(projectRoot: string): string {
+  return path.join(projectRoot, ...`${LOCAL_SOURCES_DIR}/integrations`.split('/'));
+}
+
+/**
  * Absolute path of the `content/` directory shipped with this package.
  *
  * Resolves identically from `src/core/paths.ts` (dev, via node type stripping)

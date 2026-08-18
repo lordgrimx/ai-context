@@ -1,5 +1,11 @@
 import type { Registry } from '../../core/types.ts';
-import { readManifest, remove } from '../../core/index.ts';
+import {
+  LOCAL_SOURCES_DIR,
+  localIntegrationSourceDir,
+  readManifest,
+  remove,
+} from '../../core/index.ts';
+import { fromPosix, pathExists } from '../../utils/fs.ts';
 import { color, line, warn } from '../../utils/log.ts';
 import { reportInstall } from '../report.ts';
 
@@ -74,7 +80,33 @@ export async function runRemoveCommand(options: {
   line(`${color.bold('Contexts    ')} ${format(outcome.effective.contexts)}`);
   line(`${color.bold('Integrations')} ${format(outcome.effective.integrations)}`);
   line(`${color.bold('Tools       ')} ${format(outcome.effective.targets)}`);
+
+  await reportKeptSources(options.projectRoot, integrations);
   return 0;
+}
+
+/**
+ * Say why `.ai-context/` is still there after removing everything.
+ *
+ * A definition the project wrote is not ours to delete - `remove` un-installs an
+ * integration, it does not throw away the review somebody did. But a directory
+ * left behind with no explanation reads as a failed removal, so name it.
+ */
+async function reportKeptSources(projectRoot: string, removed: string[]): Promise<void> {
+  const kept: string[] = [];
+  for (const id of removed) {
+    const dir = localIntegrationSourceDir(id);
+    if (await pathExists(fromPosix(projectRoot, dir))) kept.push(dir);
+  }
+  if (kept.length === 0) return;
+
+  line();
+  line(
+    color.dim(
+      `Kept: ${kept.join(', ')} — your own definitions, not ours to delete. ` +
+        `Re-installing reuses them; delete ${LOCAL_SOURCES_DIR}/ yourself to be rid of them.`,
+    ),
+  );
 }
 
 function format(ids: string[]): string {
