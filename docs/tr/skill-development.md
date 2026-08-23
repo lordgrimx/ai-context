@@ -56,12 +56,19 @@ bir kod tabanının kısıtlarını.
 ```
 content/skills/<id>/
 ├── skill.json      zorunlu - metadata
-└── SKILL.md        zorunlu - skill'in kendisi
+├── SKILL.md        zorunlu - skill'in kendisi
+└── templates/      opsiyonel - okuyucunun doldurup saklayacağı dosyalar
 ```
 
 Ek dosyalar serbesttir ve `SKILL.md` ile birlikte aynen kopyalanır. Talimatların
 arasında kaybolacak uzun referans materyali için kullan ve `SKILL.md` içinden
 link ver. Kimsenin link vermediği dosya ekleme.
+
+`templates/`, okuyucunun düzenlemesi beklenen bir başlangıç noktası için
+alışılmış yerdir — `orchestrator` oraya bir işçi prelude'ü ve araç kaydı şablonu
+koyar. Şablon dokümantasyon değildir: okuyucunun projesinde, onun değerleriyle
+dolu olarak son bulan bir dosyadır; boşlukları belirgin bırak ve neyle
+doldurulacağını `SKILL.md` içinde söyle.
 
 ### `skill.json`
 

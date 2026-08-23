@@ -1,0 +1,7 @@
+{
+  "id": "orchestrator",
+  "name": "Orchestrator",
+  "description": "Plan a large task, delegate it to worker agents with role-scoped write permissions, and verify their reports instead of writing the code yourself. Use when a task spans several files or subsystems and exploring it would consume the context needed to do it.",
+  "version": "1.0.0",
+  "tags": ["delegation", "workflow", "planning"]
+}

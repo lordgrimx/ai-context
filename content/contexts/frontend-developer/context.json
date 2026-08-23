@@ -2,7 +2,62 @@
   "id": "frontend-developer",
   "name": "Frontend Developer",
   "description": "Domain context for frontend work: how the UI is structured, which decisions are already settled, what must not be broken, and how to verify a change.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "entry": "context.md",
-  "skills": ["coach"]
+  "skills": ["coach"],
+  "fillIn": [
+    {
+      "path": "architecture/architecture.md",
+      "purpose": "Describe how this frontend actually works right now - stack, folder layout, where shared code lives, how state and data flow, and which parts are mid-migration. This is the file an agent trusts before designing anything, so a confident wrong answer here costs more than a gap.",
+      "sources": [
+        "`package.json` - framework, build tool, test runner, and the scripts that reveal how the project is really run",
+        "Build and framework config (`vite.config.*`, `next.config.*`, `tsconfig.json`, `angular.json`, or the equivalent) - path aliases and entry points",
+        "The top two levels of the source tree - one line per directory, saying what belongs there and what does not",
+        "The directory shared components live in, plus one feature directory, to see where the boundary between shared and feature-local is actually drawn",
+        "One real screen traced end to end: user action, state, data fetch, render. One worked example is worth more than three paragraphs of description",
+        "Lint config (`eslint.config.*`, `.eslintrc*`) - import restrictions there are dependency rules that are already enforced, as opposed to ones people merely intend"
+      ],
+      "done": [
+        "Every `TODO` is either replaced with a real answer or its row is deleted",
+        "The stack table gives versions only where a version actually constrains what can be written",
+        "The folder layout matches what is on disk, not what the project wishes were on disk",
+        "\"Where shared code lives\" lists paths an agent can search before writing something that already exists",
+        "The data-flow section traces one real feature and names real files",
+        "Dependency rules separate the ones a linter enforces from the ones that are convention only",
+        "\"Known rough edges\" names at least one inconsistency, or says explicitly that a sweep found none"
+      ]
+    },
+    {
+      "path": "decisions/decisions.md",
+      "purpose": "Record the settled technical decisions and the reasoning behind them, so the same arguments are not re-opened every session - and so an agent can tell when it is about to contradict one.",
+      "sources": [
+        "The git log, for reverts, rewrites and \"switch X to Y\" commits - a decision that cost somebody a weekend is a decision worth writing down",
+        "Any existing ADR, RFC or `docs/decisions` directory; migrate those rather than duplicating them",
+        "Dependency choices with an obvious alternative - state management, forms, data fetching, styling - and what the code shows about why this one won",
+        "Anything the codebase does consistently that would look wrong to a newcomer; consistency that survives review is usually a decision nobody recorded",
+        "The maintainers, for the three or four questions they are most tired of answering"
+      ],
+      "done": [
+        "The example `FE-0001` entry is deleted or replaced by a real decision",
+        "Each entry follows `TEMPLATE.md`: decision, context, alternatives considered, consequences",
+        "Every entry has a real date and a status of `Accepted`, `Superseded` or `Proposed`",
+        "The alternatives section says why the alternative lost, not merely that it existed",
+        "Nothing is recorded that would be cheap to reverse - trivia belongs in the code"
+      ]
+    },
+    {
+      "path": "verification/verification.md",
+      "purpose": "Replace the placeholder command table with the commands that actually exist here, so that \"verified\" means something specific rather than \"it looked right\".",
+      "sources": [
+        "The `scripts` block of `package.json` - the real names of the type check, lint, test, build and e2e commands",
+        "CI workflow files (`.github/workflows/*`, `.gitlab-ci.yml`) - what the pipeline runs is what \"done\" is measured against",
+        "Whether tests can be run for a single file, and how - an agent that can only run the whole suite will skip running it"
+      ],
+      "done": [
+        "Every command in the table can be pasted into a terminal in this repository and works",
+        "Rows for commands this project does not have are deleted rather than left as `TODO`",
+        "The manual checks section reflects this product - its real breakpoints, its real critical flows"
+      ]
+    }
+  ]
 }

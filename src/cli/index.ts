@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { DOCS_ROOT, loadRegistry, packageVersion } from '../core/index.ts';
+import { runAddCommand } from './commands/add.ts';
 import { runInstallCommand } from './commands/install.ts';
 import { runListCommand } from './commands/list.ts';
 import { runDocsCommand } from './commands/docs.ts';
@@ -11,7 +12,7 @@ import { runSetupCommand } from './commands/setup.ts';
 import { printHelp } from './help.ts';
 import { color, error, line } from '../utils/log.ts';
 
-const COMMANDS = ['install', 'update', 'remove', 'list', 'setup', 'docs'] as const;
+const COMMANDS = ['install', 'update', 'remove', 'list', 'add', 'setup', 'docs'] as const;
 type Command = (typeof COMMANDS)[number];
 
 async function main(argv: string[]): Promise<number> {
@@ -25,6 +26,7 @@ async function main(argv: string[]): Promise<number> {
       integration: { type: 'string', multiple: true, default: [] },
       target: { type: 'string', multiple: true, default: [] },
       cwd: { type: 'string' },
+      id: { type: 'string' },
       force: { type: 'boolean', default: false },
       'dry-run': { type: 'boolean', default: false },
       verbose: { type: 'boolean', default: false },
@@ -54,7 +56,9 @@ async function main(argv: string[]): Promise<number> {
   const ids = first === undefined ? parsed.positionals : rest;
 
   const projectRoot = path.resolve(parsed.values.cwd ?? process.cwd());
-  const registry = await loadRegistry();
+  // The project's own integrations - the ones `aictx add` derived from a README -
+  // are part of the catalogue everywhere, not a special case of one command.
+  const registry = await loadRegistry(undefined, projectRoot);
   const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY) && !parsed.values.yes;
 
   switch (command) {
@@ -89,6 +93,20 @@ async function main(argv: string[]): Promise<number> {
         cliVersion,
         ids,
         targets: parsed.values.target ?? [],
+        dryRun: parsed.values['dry-run'] ?? false,
+        verbose: parsed.values.verbose ?? false,
+      });
+
+    case 'add':
+      return runAddCommand({
+        projectRoot,
+        registry,
+        cliVersion,
+        repos: ids,
+        ...(parsed.values.id !== undefined ? { id: parsed.values.id } : {}),
+        targets: parsed.values.target ?? [],
+        interactive,
+        force: parsed.values.force ?? false,
         dryRun: parsed.values['dry-run'] ?? false,
         verbose: parsed.values.verbose ?? false,
       });

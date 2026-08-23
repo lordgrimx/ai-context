@@ -1,10 +1,21 @@
 import * as p from '@clack/prompts';
 
-import type { Registry } from '../../core/types.ts';
+import type { ContextPackage, Registry } from '../../core/types.ts';
 import type { Selection } from '../../core/operations.ts';
 import { adapters } from '../../adapters/index.ts';
-import { canonicalIntegrationDir, detectIntegrations, install, readManifest } from '../../core/index.ts';
+import {
+  FILL_IN_FILE,
+  REVIEW_FILE,
+  canonicalContextDir,
+  canonicalIntegrationDir,
+  detectIntegrations,
+  install,
+  loadRegistry,
+  localIntegrationSourceDir,
+  readManifest,
+} from '../../core/index.ts';
 import { color, line, warn } from '../../utils/log.ts';
+import { draftRepos, shippedIntegrationIds } from './add.ts';
 import { reportInstall } from '../report.ts';
 
 export interface InstallCommandOptions {
@@ -21,7 +32,8 @@ export interface InstallCommandOptions {
 }
 
 export async function runInstallCommand(options: InstallCommandOptions): Promise<number> {
-  const { projectRoot, registry, cliVersion, mode } = options;
+  const { projectRoot, cliVersion, mode } = options;
+  let registry = options.registry;
   const manifest = await readManifest(projectRoot, cliVersion);
 
   if (mode === 'update' && manifest.files.length === 0) {
@@ -29,9 +41,9 @@ export async function runInstallCommand(options: InstallCommandOptions): Promise
     return 1;
   }
 
-  const selection =
+  const input =
     mode === 'update'
-      ? emptySelection()
+      ? { selection: emptySelection(), repos: [] }
       : await resolveSelectionInput(options, {
           skills: manifest.skills.map((entry) => entry.id),
           contexts: manifest.contexts.map((entry) => entry.id),
@@ -39,7 +51,35 @@ export async function runInstallCommand(options: InstallCommandOptions): Promise
           targets: manifest.targets,
         });
 
-  if (selection === null) return 130; // cancelled
+  if (input === null) return 130; // cancelled
+
+  let selection = input.selection;
+  let drafted: string[] = [];
+
+  // Repositories named in the wizard become integrations before anything is
+  // planned, so the rest of this run treats them exactly like the shipped ones.
+  if (input.repos.length > 0) {
+    const drafts = await draftRepos(
+      {
+        projectRoot,
+        interactive: options.interactive,
+        force: options.force,
+        dryRun: options.dryRun,
+        shipped: await shippedIntegrationIds(),
+      },
+      input.repos,
+    );
+    // A dry run reads the READMEs but writes nothing, so there is no brief to
+    // point at afterwards and nothing to add to the selection.
+    if (drafts.length > 0 && !options.dryRun) {
+      drafted = drafts.map((draft) => draft.id);
+      registry = await loadRegistry(undefined, projectRoot);
+      selection = {
+        ...selection,
+        integrations: [...new Set([...selection.integrations, ...drafted])],
+      };
+    }
+  }
 
   if (
     mode === 'install' &&
@@ -77,6 +117,7 @@ export async function runInstallCommand(options: InstallCommandOptions): Promise
   line(`${color.bold('Tools       ')} ${format(outcome.effective.targets)}`);
 
   await reportIntegrations(options, outcome.effective.integrations);
+  reportNextSteps(registry, outcome.effective.contexts, drafted);
 
   line();
   line(color.dim('Canonical content and manifest: .ai-context/'));
@@ -93,11 +134,61 @@ export async function runInstallCommand(options: InstallCommandOptions): Promise
   return 0;
 }
 
+/**
+ * Hand the remaining work to whoever can actually do it.
+ *
+ * A context installs as a scaffold, and the placeholders inside it are the whole
+ * reason the install is not finished. Printing "read the docs" here is how that
+ * gets forgotten; printing the exact file an agent should be pointed at is not.
+ */
+function reportNextSteps(
+  registry: Registry,
+  contextIds: string[],
+  draftedIntegrations: string[],
+): void {
+  const scaffolded = contextIds
+    .map((id) => registry.contexts.get(id))
+    .filter((context): context is ContextPackage => (context?.meta.fillIn ?? []).length > 0);
+
+  if (scaffolded.length === 0 && draftedIntegrations.length === 0) return;
+
+  line();
+  line(color.bold('Not finished yet'));
+
+  for (const context of scaffolded) {
+    const count = context.meta.fillIn?.length ?? 0;
+    line(
+      `  ${context.meta.name} installed as a scaffold — ${count} file(s) still hold placeholders.`,
+    );
+    line(`    brief: ${color.cyan(`${canonicalContextDir(context.meta.id)}/${FILL_IN_FILE}`)}`);
+  }
+
+  for (const id of draftedIntegrations) {
+    line(`  ${id} was extracted from a README and nobody has checked it.`);
+    line(`    brief: ${color.cyan(`${localIntegrationSourceDir(id)}/${REVIEW_FILE}`)}`);
+  }
+
+  line();
+  line(
+    color.dim(
+      '  Each brief is written for an agent. Open your AI tool in this repository and ' +
+        'ask it to work through them, then review what it wrote — reviewing a draft is ' +
+        'far cheaper than writing one.',
+    ),
+  );
+}
+
+/** What the wizard collected. `repos` are GitHub projects still to be read. */
+interface WizardInput {
+  selection: Selection;
+  repos: string[];
+}
+
 /** `null` means the user cancelled the wizard. */
 async function resolveSelectionInput(
   options: InstallCommandOptions,
   installed: Selection,
-): Promise<Selection | null> {
+): Promise<WizardInput | null> {
   const { flags, registry, interactive } = options;
   const hasFlags =
     flags.skills.length > 0 ||
@@ -113,17 +204,20 @@ async function resolveSelectionInput(
       );
     }
     return {
-      skills: flags.skills,
-      contexts: flags.contexts,
-      integrations: flags.integrations,
-      targets: flags.targets,
+      selection: {
+        skills: flags.skills,
+        contexts: flags.contexts,
+        integrations: flags.integrations,
+        targets: flags.targets,
+      },
+      repos: [],
     };
   }
 
   p.intro(color.bold('AI context setup'));
 
   const skills = await p.multiselect({
-    message: 'Which skills do you want to install?',
+    message: `${step(1)} Skills and rules — how the agent should behave, in any project.`,
     required: false,
     initialValues: installed.skills,
     options: [...registry.skills.values()].map((skill) => ({
@@ -135,19 +229,19 @@ async function resolveSelectionInput(
   if (p.isCancel(skills)) return cancel();
 
   const contexts = await p.multiselect({
-    message: 'Which context managers do you want to install?',
+    message: `${step(2)} Context — what the agent needs to know about *this* repository.`,
     required: false,
     initialValues: installed.contexts,
     options: [...registry.contexts.values()].map((context) => ({
       value: context.meta.id,
       label: context.meta.name,
-      hint: context.meta.description,
+      hint: scaffoldHint(context),
     })),
   });
   if (p.isCancel(contexts)) return cancel();
 
   const integrations = await p.multiselect({
-    message: 'Which external tools should the context know how to use?',
+    message: `${step(3)} External tools the context should know how to use.`,
     required: false,
     initialValues: installed.integrations,
     options: [...registry.integrations.values()].map((integration) => ({
@@ -158,8 +252,15 @@ async function resolveSelectionInput(
   });
   if (p.isCancel(integrations)) return cancel();
 
+  const repos = await p.text({
+    message: 'Any other tool, by GitHub repository? Its README will be read for install commands.',
+    placeholder: 'owner/repo, owner/repo — or leave empty to skip',
+    defaultValue: '',
+  });
+  if (p.isCancel(repos)) return cancel();
+
   const targets = await p.multiselect({
-    message: 'Which AI tools do you want to configure?',
+    message: `${step(4)} Which AI tools should be configured to read all of this?`,
     required: true,
     initialValues: installed.targets.length > 0 ? installed.targets : ['claude-code'],
     options: adapters.map((adapter) => ({
@@ -173,11 +274,34 @@ async function resolveSelectionInput(
   p.outro('Installing...');
 
   return {
-    skills: skills as string[],
-    contexts: contexts as string[],
-    integrations: integrations as string[],
-    targets: targets as string[],
+    selection: {
+      skills: skills as string[],
+      contexts: contexts as string[],
+      integrations: integrations as string[],
+      targets: targets as string[],
+    },
+    repos: splitRepos(repos as string),
   };
+}
+
+function step(index: number): string {
+  return color.dim(`[${index}/4]`);
+}
+
+/** Say up front that a context arrives half-empty, rather than at the end. */
+function scaffoldHint(context: ContextPackage): string {
+  const placeholders = context.meta.fillIn?.length ?? 0;
+  return placeholders === 0
+    ? context.meta.description
+    : `${context.meta.description} Installs as a scaffold; ${placeholders} file(s) to fill in.`;
+}
+
+/** Commas, spaces and newlines all mean "next repository". */
+function splitRepos(value: string): string[] {
+  return value
+    .split(/[\s,]+/)
+    .map((entry) => entry.trim())
+    .filter((entry) => entry !== '');
 }
 
 function emptySelection(): Selection {

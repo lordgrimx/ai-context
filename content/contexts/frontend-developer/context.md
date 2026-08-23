@@ -64,12 +64,19 @@ others that shared a component.
    decision, a change in architecture. See
    [`workflows/keeping-context-current.md`](workflows/keeping-context-current.md).
 
-## This context is a template until you fill it in
+## This context is a scaffold until you fill it in
 
-`architecture/` and `decisions/` ship with placeholders, because the CLI that
-installed them does not know your project. They are close to worthless until
-somebody — you, or an agent working with you — replaces the placeholders with
-what is actually true here.
+`architecture/`, `decisions/` and the command table in `verification/` ship with
+placeholders, because the CLI that installed them does not know your project.
+Until they are replaced they are worse than empty — an agent reads this folder as
+the source of truth and will act on a `TODO`.
 
-`rules/`, `workflows/` and `verification/` ship with real content that applies to
-most frontend codebases. Adjust them; do not assume they are already correct.
+**[`FILL-IN.md`](FILL-IN.md) is the brief for finishing that**, one file at a
+time: what each placeholder must end up containing, where in this repository the
+answers actually live, and how to tell when it is done. It is written to be handed
+to an agent. Point one at this repository, tell it to work through `FILL-IN.md`,
+then review what it wrote — reviewing a draft is far cheaper than writing one, and
+the corrections are the part that makes this context worth having.
+
+`rules/` and `workflows/` ship with real content that applies to most frontend
+codebases. Adjust them; do not assume they are already correct.

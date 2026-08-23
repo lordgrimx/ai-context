@@ -23,6 +23,8 @@ import {
   skillDir,
 } from './render.ts';
 import { setupScripts } from './setup-script.ts';
+import { fillInBrief } from './fill-in.ts';
+import { integrationDocBody } from './integration-doc.ts';
 
 export interface PlanInput {
   skills: SkillPackage[];
@@ -88,6 +90,18 @@ async function canonicalFiles(input: PlanInput): Promise<PlannedFile[]> {
         owner: 'core',
       });
     }
+    // Scaffolding the tree is half the job; the other half is saying what has to
+    // go in it. Generated from context.json so the brief cannot list a
+    // placeholder the context no longer ships.
+    const brief = fillInBrief(context);
+    if (brief) {
+      out.push({
+        path: `${target}/${brief.name}`,
+        contents: brief.contents,
+        mode: 'file',
+        owner: 'core',
+      });
+    }
   }
 
   for (const integration of input.integrations) {
@@ -96,6 +110,18 @@ async function canonicalFiles(input: PlanInput): Promise<PlannedFile[]> {
       out.push({
         path: `${target}/${file}`,
         contents: await fs.readFile(path.join(integration.root, ...file.split('/')), 'utf8'),
+        mode: 'file',
+        owner: 'core',
+      });
+    }
+    // Integrations that ship with the CLI carry a hand-written INTEGRATION.md.
+    // Ones derived from an upstream README have nothing to copy, so the doc is
+    // rendered from their metadata instead of leaving the directory without the
+    // one file that says when *not* to trust the tool.
+    if (!integration.files.includes('INTEGRATION.md')) {
+      out.push({
+        path: `${target}/INTEGRATION.md`,
+        contents: integrationDocBody(integration),
         mode: 'file',
         owner: 'core',
       });

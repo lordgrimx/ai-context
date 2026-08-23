@@ -9,12 +9,16 @@ them for each AI coding tool. Start with [README.md](README.md).
 |---|---|---|
 | Add a skill | Create `content/skills/<id>/` | [docs/skill-development.md](docs/skill-development.md) |
 | Add a context manager | Create `content/contexts/<id>/` | [docs/context-development.md](docs/context-development.md) |
-| Support an external tool | Create `content/integrations/<id>/` | [docs/integration-development.md](docs/integration-development.md) |
+| Support an external tool | Create `content/integrations/<id>/`, or `npx aictx add <repo>` for one only this project needs | [docs/integration-development.md](docs/integration-development.md) |
 | Support a new AI tool | Add `src/adapters/<tool>.ts`, register it in `src/adapters/index.ts` | [docs/adapter-development.md](docs/adapter-development.md) |
 | Change install behaviour | `src/core/` | [docs/installation.md](docs/installation.md) |
 
 Skills, contexts and integrations are discovered from folders. There is no list
 to register them in — do not add one.
+
+A project's own integrations are discovered the same way, from
+`.ai-context/sources/integrations/`. They are ordinary registry entries from that
+point on; nothing downstream has a special case for them.
 
 ## Invariants
 
@@ -39,6 +43,15 @@ Break these and the system stops being safe to run twice:
    must never pipe a remote installer into a shell — the registry rejects it.
 8. **Workflows depend on capabilities, not products.** Write `code-search`, not
    `codegraph`, so a future tool slots in without editing a workflow.
+9. **Generated files are generated from metadata, never checked in.** `setup.sh`,
+   `setup.ps1` and `FILL-IN.md` are renderings of `integration.json` /
+   `context.json`; the registry rejects a checked-in copy of any of them. A
+   generated file that can be edited by hand is a file that will drift from the
+   metadata the CLI actually prints.
+10. **An extracted definition is never presented as verified.** Anything derived
+    from an upstream README carries `origin.reviewed: false`, `provides:
+    ["unclassified"]`, and a visible draft notice in everything that renders it.
+    Do not add a code path that promotes one automatically.
 
 ## Keep the code documentation in sync
 

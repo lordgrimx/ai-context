@@ -1,0 +1,44 @@
+{
+  "_doc": [
+    "Worker CLI registry for the orchestrator skill. Adding a tool is a new entry",
+    "here, never an edit to whatever launches the workers - that is the whole",
+    "reason this is data.",
+    "",
+    "Placeholders your runner substitutes before launching:",
+    "  {prompt}      the full text going to the worker",
+    "  {promptFile}  absolute path of the task file",
+    "  {preludeFile} absolute path of the prelude - the rules the worker must load",
+    "  {cwd}         working directory",
+    "",
+    "Prefer a bootstrap that points at {promptFile} and {preludeFile} over passing",
+    "{prompt} inline: long tasks hit command-line length limits, and a worker that",
+    "opens the files itself keeps them in its own context.",
+    "",
+    "The roles.context and roles.review flags MUST make the tool read-only. That is",
+    "the one entry here that is not a preference: a review worker that can write",
+    "will fix what it finds instead of reporting it, and the independent check you",
+    "ran it for is gone.",
+    "",
+    "Verify a new tool with a dry run, and confirm its read-only mode actually",
+    "refuses to write, before giving it a code task."
+  ],
+
+  "default": "example-cli",
+
+  "prelude": "templates/prelude.md",
+
+  "tools": {
+    "example-cli": {
+      "bin": "example-cli",
+      "label": "Example Agent CLI",
+      "promptMode": "arg",
+      "bootstrap": "Read these two files in order and follow them exactly. 1) RULES: {preludeFile} 2) TASK: {promptFile}",
+      "baseArgs": ["exec", "{prompt}"],
+      "roles": {
+        "context": ["--sandbox", "read-only"],
+        "code": ["--sandbox", "workspace-write"],
+        "review": ["--sandbox", "read-only"]
+      }
+    }
+  }
+}

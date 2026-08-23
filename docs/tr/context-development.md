@@ -49,7 +49,15 @@ içeriği var; daha dar bir context'in haklı olarak üç katmanı olabilir.
   "description": "Tek cümle - bir aracın bu context'i ne zaman yükleyeceğine karar verir.",
   "version": "1.0.0",
   "entry": "context.md",
-  "skills": ["coach"]
+  "skills": ["coach"],
+  "fillIn": [
+    {
+      "path": "architecture/architecture.md",
+      "purpose": "Tek cümle: bu dosya sonunda ne içermeli.",
+      "sources": ["Cevapların hedef repoda gerçekte nerede olduğu."],
+      "done": ["Dosya bittiğinde doğru olan, kontrol edilebilir bir ifade."]
+    }
+  ]
 }
 ```
 
@@ -57,6 +65,8 @@ içeriği var; daha dar bir context'in haklı olarak üç katmanı olabilir.
 registry bunu yükleme anında kontrol eder. `skills`, context ile birlikte kurulan
 skill id'lerini listeler; context'ler bir skill gövdesini asla kopyalamaz, id ile
 referans verir, böylece her skill'in tek bir doğruluk kaynağı kalır.
+
+`fillIn` aşağıda anlatılıyor.
 
 ## Katmanlar
 
@@ -127,6 +137,50 @@ Dağıtılan bir context, ineceği projeyi bilemez. Bu yüzden `architecture/` v
 Gerçekten taşınabilir olan her yere gerçek içerik koy — yeniden kullanım,
 değişiklik güvenliği ve impact analysis rehberliğinin çoğu taşınabilir.
 
+## `fillIn` — iskeleti tamamlama brief'i
+
+Bir dosyayı şablon olarak işaretlemek, okuyucuya ona güvenmemesini söyler. Nasıl
+düzeltileceğini söylemez ve "birileri sonra doldurur" cümlesi, bir context'in
+sonsuza kadar `TODO` ağacı olarak kalmasının yoludur.
+
+Bu yüzden her şablon dosyanın bir `fillIn` kaydı olur; CLI bunları kurulu
+context'in içindeki `FILL-IN.md` dosyasına dönüştürür. O dosya üretilir —
+registry, `setup.sh` gibi, elle eklenmiş bir kopyayı reddeder — böylece context'in
+artık içermediği bir şablonu asla listeleyemez.
+
+| Alan | İçine ne yazılır |
+|---|---|
+| `path` | Şablon dosyanın context'e göreli yolu. Context'in gerçekten içerdiği bir dosya olmalı; registry kontrol eder. |
+| `purpose` | Tek cümle: dosya sonunda ne içermeli ve yanlış cevabın neden boşluktan pahalı olduğu. |
+| `sources` | Cevapların **hedef repoda** nerede olduğu. |
+| `done` | Kontrol edilebilir ifadeler; checklist olarak basılır. |
+
+Asıl işi yapan alan `sources`. Engellenmek istenen hata, agent'ın bu kod tabanı
+yerine kendi ön yargılarından makul görünen bir mimari yazması; çözümü de açması
+gereken dosyaların adını vermek:
+
+```json
+"sources": [
+  "`package.json` - framework, build aracı, test runner",
+  "Lint config - oradaki import kısıtları zaten zorunlu tutulan bağımlılık kurallarıdır",
+  "git log - revert'ler ve \"X'ten Y'ye geç\" commit'leri"
+]
+```
+
+Şu değil — bu, fazladan kelime eklenmiş bir başlıktan ibaret:
+
+```json
+"sources": ["Proje yapısına bak", "Convention'ları anla"]
+```
+
+`done` maddelerini biri itiraz edebilsin diye ifade olarak yaz. "Mimari dosyası
+tamam" kontrol edilemez. "Her `TODO` ya gerçek cevapla değiştirildi ya da satırı
+silindi" edilebilir.
+
+Her kayıt için ikisi de zorunlu — registry, bunlar olmadan bir `fillIn` hedefini
+reddeder; çünkü sadece dosya yollarından oluşan bir brief, fazladan adımı olan bir
+`TODO` listesidir.
+
 ## Tekrardan kaçınma
 
 Bir context klasöründeki en yaygın hata, aynı bilginin üç dosyada yazması ve
@@ -150,6 +204,8 @@ katmanları amaçlanan sırayla okuyup okumadığına bak.
 - [ ] `context.md` katman tablosu ve çalışma protokolü içeriyor
 - [ ] Sadece gerçek içeriği olan katmanlar var
 - [ ] Şablonlar açıkça şablon olarak işaretli
+- [ ] Her şablonun gerçek `sources` ve `done` içeren bir `fillIn` kaydı var
+- [ ] Repoda `FILL-IN.md` yok — o üretiliyor
 - [ ] Her kuralın bir id'si ve gerekçesi var
 - [ ] Hiçbir bilgi iki katmanda birden yazmıyor
 - [ ] `npm test` geçiyor

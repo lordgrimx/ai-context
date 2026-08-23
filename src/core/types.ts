@@ -38,6 +38,33 @@ export interface ContextMeta {
   skills?: string[];
   /** Relative path of the file an agent should read first. Defaults to `context.md`. */
   entry?: string;
+  /**
+   * Files that ship as placeholders because the CLI cannot know the project.
+   *
+   * Scaffolding a folder tree is only half of installing a context - a tree full
+   * of `TODO` is worth nothing until somebody replaces it with what is true here.
+   * These entries render into `FILL-IN.md`, the brief an agent works from, so
+   * "how do I fill this in" is an artifact in the project rather than a paragraph
+   * of advice in a README nobody opens.
+   */
+  fillIn?: FillInTarget[];
+}
+
+/** One placeholder file, and everything an agent needs in order to replace it correctly. */
+export interface FillInTarget {
+  /** Context-relative path, e.g. `architecture/architecture.md`. Must be a file the context ships. */
+  path: string;
+  /** What this file has to end up containing, in one sentence. */
+  purpose: string;
+  /**
+   * Where the answers actually live in the target repository - config files,
+   * entry points, directories to sweep. Phrased as things to go and read, because
+   * the failure being prevented is an agent writing a plausible architecture from
+   * its priors instead of from this codebase.
+   */
+  sources: string[];
+  /** Checkable statements that hold once the file is done. Not a vibe. */
+  done: string[];
 }
 
 /**
@@ -64,6 +91,28 @@ export interface IntegrationMeta {
   detect?: { paths?: string[] };
   /** How the user installs the tool. Split by where the command actually runs. */
   setup?: IntegrationSetup;
+  /**
+   * Absent for the integrations that ship with this CLI - those were written and
+   * reviewed by hand. Present when the definition was derived from an upstream
+   * README by `aictx add`, which is a guess until somebody confirms it.
+   */
+  origin?: IntegrationOrigin;
+}
+
+export interface IntegrationOrigin {
+  /** Commands were read out of the project's own README rather than authored here. */
+  kind: 'readme';
+  /** Exact URL the README was fetched from, so the extraction can be re-checked. */
+  url: string;
+  /** ISO timestamp of the fetch. A README from last year may describe an old installer. */
+  fetchedAt: string;
+  /**
+   * Stays `false` until a human or an agent has checked the commands against the
+   * README. Everything that runs or renders these commands says so while it is
+   * false - an extracted command is a draft, and pretending otherwise is how a
+   * wrong `npm i -g` ends up in somebody's shell.
+   */
+  reviewed: boolean;
 }
 
 export interface IntegrationSetup {

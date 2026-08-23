@@ -54,12 +54,19 @@ Do **not** create a skill for:
 ```
 content/skills/<id>/
 ├── skill.json      required - metadata
-└── SKILL.md        required - the skill itself
+├── SKILL.md        required - the skill itself
+└── templates/      optional - files the reader fills in and keeps
 ```
 
 Extra files are allowed and are copied verbatim alongside `SKILL.md`. Use them
 for long reference material that would bury the instructions, and link to them
 from `SKILL.md`. Do not add files nobody links to.
+
+`templates/` is the conventional home for a starting point the reader is meant to
+edit — `orchestrator` ships a worker prelude and a tool-registry shape there. A
+template is not documentation: it is a file that ends up in the reader's project
+with their values in it, so leave the blanks obvious and say in `SKILL.md` what
+fills them.
 
 ### `skill.json`
 

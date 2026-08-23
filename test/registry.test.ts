@@ -8,6 +8,7 @@ const registry = await loadRegistry();
 describe('registry', () => {
   it('discovers the shipped skills and contexts', () => {
     assert.ok(registry.skills.has('coach'), 'coach skill is present');
+    assert.ok(registry.skills.has('orchestrator'), 'orchestrator skill is present');
     assert.ok(registry.contexts.has('frontend-developer'), 'frontend-developer context is present');
   });
 
@@ -15,6 +16,13 @@ describe('registry', () => {
     const coach = registry.skills.get('coach')!;
     assert.ok(!coach.files.includes('skill.json'));
     assert.ok(coach.files.includes('SKILL.md'));
+  });
+
+  it('carries a skill\'s templates alongside its body', () => {
+    const orchestrator = registry.skills.get('orchestrator')!;
+    assert.ok(orchestrator.files.includes('SKILL.md'));
+    assert.ok(orchestrator.files.includes('templates/prelude.md'));
+    assert.ok(orchestrator.files.includes('templates/worker-tools.json'));
   });
 
   it('records every context file, including nested layers', () => {

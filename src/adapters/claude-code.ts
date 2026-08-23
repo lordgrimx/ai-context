@@ -2,6 +2,7 @@ import type { Adapter, AdapterInput, AdapterFile } from '../core/types.ts';
 import {
   GENERATED_NOTICE,
   contextEntry,
+  fillInBriefPath,
   frontmatter,
   readingProtocol,
   skillDir,
@@ -40,6 +41,7 @@ export const claudeCodeAdapter: Adapter = {
     }
 
     for (const context of input.contexts) {
+      const brief = fillInBriefPath(input, context);
       files.push({
         path: `.claude/skills/context-${context.meta.id}/SKILL.md`,
         mode: 'file',
@@ -55,6 +57,15 @@ export const claudeCodeAdapter: Adapter = {
           '',
           `Entry point: \`${contextEntry(input, context)}\``,
           '',
+          ...(brief === null
+            ? []
+            : [
+                `**This context is still a scaffold.** ${context.meta.fillIn?.length} file(s) in it hold`,
+                'placeholders rather than facts about this repository, so treat anything marked',
+                '`TODO` as unknown rather than as true. To finish it, work through',
+                `\`${brief}\` — it names each file, where the answers live, and what done means.`,
+                '',
+              ]),
           readingProtocol(input),
           '',
         ].join('\n'),

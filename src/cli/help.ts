@@ -11,6 +11,7 @@ export function printHelp(): void {
   line('  npx aictx                       interactive setup wizard');
   line('  npx aictx install [options]     install or add to what is installed');
   line('  npx aictx update                re-render everything at the current version');
+  line('  npx aictx add <repo...>         read a GitHub project\'s README, add it as an integration');
   line('  npx aictx setup [id...]         run an integration\'s install commands');
   line('  npx aictx remove <id...>        remove skills, contexts or tools');
   line('  npx aictx list                  show the catalogue and what this project has');
@@ -21,6 +22,7 @@ export function printHelp(): void {
   line('  --context <id>     context manager to install (repeatable)');
   line('  --integration <id> external tool the context should use (repeatable)');
   line('  --target <id>      AI tool to configure (repeatable)');
+  line('  --id <id>          add: name the integration instead of deriving it from the repo');
   line('  --cwd <path>       project directory (default: current directory)');
   line('  --force            replace files that have local edits');
   line('  --dry-run          show what would change, write nothing');
@@ -37,8 +39,9 @@ export function printHelp(): void {
   }
   line();
   line(color.bold('Examples'));
-  line('  npx aictx install --skill coach --target claude-code --target codex');
+  line('  npx aictx install --skill coach --skill orchestrator --target claude-code');
   line('  npx aictx install --context frontend-developer --target cursor');
+  line('  npx aictx add BurntSushi/ripgrep --dry-run');
   line('  npx aictx setup codegraph --dry-run');
   line('  npx aictx update --dry-run');
   line('  npx aictx remove coach --target cursor');
